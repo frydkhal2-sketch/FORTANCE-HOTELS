@@ -6,202 +6,115 @@
 
 {% block extra_css %}
 .invoice {
-  max-width: 900px;
+  max-width: 950px;
   margin: auto;
   color: #263447;
+  direction: rtl;
 }
-
 .invoice-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  border-bottom: 3px solid var(--gold);
-  padding-bottom: 20px;
-  margin-bottom: 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  border-bottom:3px solid var(--gold);
+  padding-bottom:20px;
+  margin-bottom:24px;
 }
-
-.invoice-brand {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
 .invoice-title {
-  color: var(--navy);
-  font-size: 27px;
-  font-weight: 800;
-  letter-spacing: .5px;
+  color:var(--navy);
+  font-size:27px;
+  font-weight:800;
 }
-
-.invoice-subtitle {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.invoice-head img {
-  width: 180px;
-  max-width: 35%;
-  max-height: 75px;
-  object-fit: contain;
-}
-
+.invoice-subtitle {color:var(--muted);font-size:14px;margin-top:7px}
+.invoice-head img {width:180px;max-width:35%;max-height:75px;object-fit:contain}
 .invoice-section-title {
-  color: var(--navy);
-  font-size: 16px;
-  font-weight: 800;
-  margin: 22px 0 12px;
+  color:var(--navy);
+  font-size:16px;
+  font-weight:800;
+  margin:22px 0 12px;
 }
-
 .invoice-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
 }
-
 .info {
-  padding: 14px;
-  background: #f8f9fc;
-  border: 1px solid #edf0f5;
-  border-radius: 10px;
-  min-width: 0;
+  padding:14px;
+  background:#f8f9fc;
+  border:1px solid #edf0f5;
+  border-radius:10px;
+  min-width:0;
 }
-
-.info small {
-  display: block;
-  color: var(--muted);
-  margin-bottom: 7px;
-  font-size: 12px;
-}
-
-.info strong {
-  color: var(--navy);
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
+.info small {display:block;color:var(--muted);margin-bottom:7px;font-size:12px}
+.info strong {color:var(--navy);font-size:14px;overflow-wrap:anywhere}
 .money {
-  margin-top: 22px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
+  margin-top:22px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
 }
-
 .money div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  padding: 15px 18px;
-  border-bottom: 1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:15px 18px;
+  border-bottom:1px solid var(--line);
 }
-
 .money div:last-child {
-  border: 0;
-  background: #fff8e8;
-  font-weight: 800;
-  color: var(--navy);
-  font-size: 18px;
+  border:0;
+  background:#fff8e8;
+  font-weight:800;
+  color:var(--navy);
+  font-size:18px;
 }
-
-.money strong {
-  text-align: left;
-  direction: ltr;
-}
-
+.money strong {text-align:left;direction:ltr}
 .notes {
-  padding: 15px;
-  background: #fffaf0;
-  border-right: 4px solid var(--gold);
-  border-radius: 9px;
-  margin-top: 20px;
-  white-space: pre-wrap;
-  line-height: 1.8;
+  padding:15px;
+  background:#fffaf0;
+  border-right:4px solid var(--gold);
+  border-radius:9px;
+  margin-top:20px;
+  white-space:pre-wrap;
+  line-height:1.8;
 }
-
 .invoice-footer {
-  text-align: center;
-  margin-top: 30px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 2;
+  text-align:center;
+  margin-top:30px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:12px;
+  line-height:2;
 }
-
-.invoice-footer strong {
-  color: var(--navy);
+.invoice-footer strong {color:var(--navy)}
+.invoice-actions {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.invoice-table {width:100%;border-collapse:collapse;margin-top:12px}
+.invoice-table th,.invoice-table td {
+  padding:11px;
+  border-bottom:1px solid var(--line);
+  text-align:right;
 }
-
-.invoice-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
+.invoice-table th {background:#f5f7fb;color:var(--navy)}
+.invoice-table-wrap {overflow-x:auto}
 @media(max-width:600px) {
-  .invoice-head {
-    align-items: flex-start;
-  }
-
-  .invoice-title {
-    font-size: 21px;
-  }
-
-  .invoice-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .money div {
-    padding: 13px;
-  }
+  .invoice-head {align-items:flex-start}
+  .invoice-title {font-size:21px}
+  .invoice-grid {grid-template-columns:1fr}
+  .money div {padding:13px}
 }
-
 @media print {
-  @page {
-    size: A4;
-    margin: 12mm;
-  }
-
+  @page {size:A4;margin:12mm}
   body {
-    background: #fff !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    background:#fff!important;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
   }
-
-  .sidebar,
-  .topline,
-  .no-print,
-  .flash {
-    display: none !important;
-  }
-
-  .main {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .card {
-    border: 0 !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-  }
-
-  .invoice {
-    max-width: none;
-    width: 100%;
-  }
-
-  .invoice-head {
-    padding-top: 10px;
-  }
-
-  .info,
-  .money,
-  .notes {
-    break-inside: avoid;
-  }
+  .sidebar,.topline,.no-print,.flash {display:none!important}
+  .main {margin:0!important;padding:0!important}
+  .card {border:0!important;box-shadow:none!important;padding:0!important}
+  .invoice {max-width:none;width:100%}
+  .info,.money,.notes {break-inside:avoid}
 }
 {% endblock %}
 
@@ -209,20 +122,19 @@
 <section class="card invoice">
 
   <div class="invoice-head">
-    <div class="invoice-brand">
+    <div>
       <div class="invoice-title">
         {{ settings.company_name or 'FORTANCE HOTELS' }}
       </div>
-      <div class="invoice-subtitle">
-        فاتورة حجز فندقي
-      </div>
+      <div class="invoice-subtitle">فاتورة حجز فندقي</div>
+      {% if public_view %}
+        <div class="invoice-subtitle">نسخة مخصصة للعميل</div>
+      {% endif %}
     </div>
 
-    <img
-      src="{{ url_for('static', filename='logo.jpg') }}"
-      alt="FORTANCE HOTELS"
-      onerror="this.style.display='none'"
-    >
+    <img src="{{ url_for('static', filename='logo.jpg') }}"
+         alt="FORTANCE HOTELS"
+         onerror="this.style.display='none'">
   </div>
 
   <div class="invoice-actions no-print">
@@ -236,35 +148,32 @@
     </a>
     {% endif %}
 
+    {% if not public_view %}
     <a class="btn light" href="{{ url_for('bookings') }}">
       العودة للحجوزات
     </a>
+    {% endif %}
   </div>
 
   <div class="invoice-section-title">بيانات الفاتورة</div>
 
   <div class="invoice-grid">
-
     <div class="info">
       <small>رقم الفاتورة / الحجز</small>
       <strong>{{ b.code or '—' }}</strong>
     </div>
-
     <div class="info">
       <small>تاريخ إصدار الفاتورة</small>
       <strong>{{ b.created_at[:10] if b.created_at else '—' }}</strong>
     </div>
-
     <div class="info">
       <small>اسم العميل</small>
       <strong>{{ b.customer or '—' }}</strong>
     </div>
-
     <div class="info">
       <small>رقم الجوال</small>
       <strong>{{ b.customer_phone or b.phone or 'غير مسجل' }}</strong>
     </div>
-
     <div class="info">
       <small>الفندق</small>
       <strong>
@@ -272,38 +181,56 @@
         {% if b.city %} - {{ b.city }}{% endif %}
       </strong>
     </div>
-
     <div class="info">
-      <small>رقم الغرفة / النوع</small>
+      <small>الغرفة / النوع</small>
       <strong>
         {{ b.room or '—' }}
         {% if b.room_type %} - {{ b.room_type }}{% endif %}
       </strong>
     </div>
-
     <div class="info">
       <small>تاريخ الوصول</small>
       <strong>{{ b.checkin or '—' }}</strong>
     </div>
-
     <div class="info">
       <small>تاريخ المغادرة</small>
       <strong>{{ b.checkout or '—' }}</strong>
     </div>
-
     <div class="info">
       <small>عدد الليالي</small>
       <strong>{{ b.nights or 0 }}</strong>
     </div>
-
     <div class="info">
       <small>حالة الحجز</small>
-      <strong>
-        {{ 'ملغي' if b.status == 'cancelled' else 'مؤكد' }}
-      </strong>
+      <strong>{{ 'ملغي' if b.status == 'cancelled' else 'مؤكد' }}</strong>
     </div>
-
   </div>
+
+  {% if group_rooms %}
+  <div class="invoice-section-title">تفاصيل غرف المجموعة</div>
+  <div class="invoice-table-wrap">
+    <table class="invoice-table">
+      <thead>
+        <tr>
+          <th>الغرفة</th>
+          <th>سعر الليلة</th>
+          <th>عدد الليالي</th>
+          <th>إجمالي الغرفة</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for room in group_rooms %}
+        <tr>
+          <td>{{ room.room_number or room.number or '—' }}</td>
+          <td>{{ '%.2f'|format(room.nightly_price or 0) }}</td>
+          <td>{{ room.nights or b.nights or 0 }}</td>
+          <td>{{ '%.2f'|format(room.price or 0) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
 
   {% if b.notes %}
   <div class="notes">
@@ -313,50 +240,32 @@
   {% endif %}
 
   <div class="invoice-section-title">ملخص المبالغ</div>
-
   <div class="money">
-
     <div>
       <span>إجمالي الحجز</span>
-      <strong>
-        {{ '%.2f'|format(b.price or 0) }}
-        {{ settings.currency or 'ريال سعودي' }}
-      </strong>
+      <strong>{{ '%.2f'|format(b.price or 0) }} {{ settings.currency or 'ريال سعودي' }}</strong>
     </div>
-
     <div>
       <span>المبلغ المدفوع</span>
-      <strong>
-        {{ '%.2f'|format(b.paid or 0) }}
-        {{ settings.currency or 'ريال سعودي' }}
-      </strong>
+      <strong>{{ '%.2f'|format(b.paid or 0) }} {{ settings.currency or 'ريال سعودي' }}</strong>
     </div>
-
     <div>
       <span>المبلغ المتبقي</span>
-      <strong>
-        {{ '%.2f'|format(remaining or 0) }}
-        {{ settings.currency or 'ريال سعودي' }}
-      </strong>
+      <strong>{{ '%.2f'|format(remaining or 0) }} {{ settings.currency or 'ريال سعودي' }}</strong>
     </div>
-
   </div>
 
   <div class="invoice-footer">
     <strong>{{ settings.company_name or 'FORTANCE HOTELS' }}</strong>
-
     {% if settings.company_phone %}
       <div>الهاتف: {{ settings.company_phone }}</div>
     {% endif %}
-
     {% if settings.company_email %}
       <div>البريد الإلكتروني: {{ settings.company_email }}</div>
     {% endif %}
-
     {% if settings.company_address %}
       <div>{{ settings.company_address }}</div>
     {% endif %}
-
     <div>شكرًا لاختياركم خدماتنا</div>
   </div>
 
