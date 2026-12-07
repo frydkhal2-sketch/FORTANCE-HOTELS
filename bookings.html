@@ -6,344 +6,423 @@
 
 {% block content %}
 
-<section class="card">
-  <h2>إضافة حجز جديد</h2>
+<style>
+.booking-page{direction:rtl}
+.booking-page .section-card{
+    background:#fff;border:1px solid #e5eaf1;border-radius:16px;
+    padding:20px;margin-bottom:20px
+}
+.booking-page h2{color:#102844;margin:0 0 18px}
+.booking-page .form-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:15px
+}
+.booking-page .field{display:flex;flex-direction:column;gap:7px}
+.booking-page label{font-weight:700;color:#34445a}
+.booking-page input,.booking-page select,.booking-page textarea{
+    width:100%;min-height:44px;padding:10px 12px;border:1px solid #dce3ed;
+    border-radius:10px;background:#fff;font:inherit;box-sizing:border-box
+}
+.booking-page textarea{min-height:85px}
+.booking-page .price-panel{
+    background:#f5f7fb;border:1px solid #e1e7ef;border-radius:13px;
+    padding:16px;margin-top:18px
+}
+.booking-page .summary-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px
+}
+.booking-page .summary-item{
+    background:#fff;border:1px solid #e3e8ef;border-radius:11px;padding:12px
+}
+.booking-page .summary-item span{display:block;color:#68788e;font-size:13px}
+.booking-page .summary-item strong{display:block;color:#102844;font-size:20px;margin-top:5px}
+.booking-page .actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.booking-page .manual-note{font-size:13px;color:#718096;margin-top:5px}
+.booking-page .table-wrap{overflow-x:auto}
+.booking-page table{width:100%;border-collapse:collapse;min-width:950px}
+.booking-page th,.booking-page td{
+    padding:11px 9px;border-bottom:1px solid #e8edf3;text-align:right;
+    white-space:nowrap
+}
+.booking-page th{background:#f5f7fb;color:#263b54}
+.booking-page .status-pill{
+    display:inline-block;padding:5px 10px;border-radius:20px;
+    background:#e6f6ed;color:#187343;font-size:12px
+}
+.booking-page .status-pill.cancelled{background:#fde8e8;color:#a52b2b}
+.booking-page .btn{
+    display:inline-block;border:0;border-radius:9px;padding:9px 13px;
+    text-decoration:none;cursor:pointer;font:inherit
+}
+.booking-page .btn-primary{background:#102844;color:white}
+.booking-page .btn-gold{background:#d9a83f;color:#102844;font-weight:700}
+.booking-page .btn-light{background:#edf1f6;color:#102844}
+.booking-page .btn-danger{background:#b83232;color:#fff}
+.booking-page .muted{color:#718096}
+@media(max-width:600px){
+    .booking-page .section-card{padding:13px}
+}
+</style>
 
-  {% if hotels and rooms %}
-  <form method="post" action="{{ url_for('bookings') }}" id="booking-form">
-    <div class="grid">
+<div class="booking-page">
 
-      <div class="field">
-        <label>اسم العميل *</label>
-        <input name="name" required placeholder="اسم العميل">
-      </div>
+<section class="section-card">
+    <h2>إضافة حجز فردي جديد</h2>
 
-      <div class="field">
-        <label>رقم الجوال</label>
-        <input name="phone" inputmode="tel" placeholder="05xxxxxxxx">
-      </div>
+    {% if hotels and rooms %}
+    <form method="post" action="{{ url_for('bookings') }}" id="booking-form">
 
-      <div class="field">
-        <label>الفندق *</label>
-        <select name="hotel_id" id="hotel-select" required>
-          <option value="">اختر الفندق</option>
-          {% for h in hotels %}
-          <option value="{{ h.id }}">{{ h.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
+        <div class="form-grid">
 
-      <div class="field">
-        <label>الغرفة *</label>
-        <select name="room_id" id="room-select" required>
-          <option value="">اختر الفندق أولاً</option>
-          {% for r in rooms %}
-          <option value="{{ r.id }}"
-                  data-hotel-id="{{ r.hotel_id }}"
-                  data-price="{{ r.price or 0 }}">
-            {{ r.number }} · {{ r.room_type or 'غرفة' }} ·
-            {{ '%.2f'|format(r.price or 0) }} لليلة
-          </option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <div class="field">
-        <label>تاريخ الوصول *</label>
-        <input type="date" name="checkin" id="checkin" required>
-      </div>
-
-      <div class="field">
-        <label>تاريخ المغادرة *</label>
-        <input type="date" name="checkout" id="checkout" required>
-      </div>
-
-      <div class="field">
-        <label>طريقة الدفع</label>
-        <select name="payment_method">
-          <option value="cash">نقدًا</option>
-          <option value="bank">تحويل بنكي</option>
-          <option value="card">بطاقة</option>
-          <option value="moyasar">رابط دفع</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>المبلغ المدفوع</label>
-        <input type="number" name="paid" id="paid"
-               min="0" step="0.01" value="0">
-      </div>
-
-      <div class="field">
-        <label>رابط الدفع (اختياري)</label>
-        <input type="url" name="payment_url" placeholder="https://...">
-      </div>
-
-      <div class="field">
-        <label>ملاحظات الحجز</label>
-        <textarea name="notes"
-          placeholder="مثال: وصول متأخر، سرير إضافي، طلب إطلالة..."></textarea>
-      </div>
-
-    </div>
-
-    <div class="actions">
-      <span class="pill">
-        عدد الليالي: <b id="nights">0</b>
-      </span>
-
-      <span class="pill">
-        الإجمالي التقديري:
-        <b id="total">0.00</b>
-        {{ system_settings.currency }}
-      </span>
-
-      <button class="btn gold" type="submit">حفظ الحجز</button>
-    </div>
-  </form>
-
-  {% else %}
-  <p class="muted">
-    {% if not hotels %}
-      لا توجد فنادق حالياً. أضف فندقاً أولاً من صفحة الفنادق.
-    {% else %}
-      لا توجد غرف مسجلة لهذا النظام. أضف غرفاً من صفحة الغرف أولاً.
-    {% endif %}
-  </p>
-  {% endif %}
-</section>
-
-<section class="card">
-  <h2>سجل الحجوزات</h2>
-
-  <div class="grid" style="margin-bottom:14px">
-    <div class="field">
-      <label>بحث</label>
-      <input id="booking-search"
-             placeholder="ابحث بالعميل أو رقم الحجز أو الفندق أو الغرفة">
-    </div>
-
-    <div class="field">
-      <label>الحالة</label>
-      <select id="status-filter">
-        <option value="">كل الحالات</option>
-        <option value="confirmed">مؤكد</option>
-        <option value="cancelled">ملغي</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="table-wrap">
-    <table id="bookings-table">
-      <thead>
-        <tr>
-          <th>رقم الحجز</th>
-          <th>العميل</th>
-          <th>الجوال</th>
-          <th>الفندق</th>
-          <th>الغرفة</th>
-          <th>الوصول</th>
-          <th>المغادرة</th>
-          <th>الإجمالي</th>
-          <th>المدفوع</th>
-          <th>المتبقي</th>
-          <th>الحالة</th>
-          <th>الإجراءات</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {% for b in bookings %}
-        {% set remaining=(b.price or 0)-(b.paid or 0) %}
-
-        <tr data-status="{{ b.status }}">
-          <td>{{ b.code }}</td>
-          <td>{{ b.customer }}</td>
-          <td>{{ b.customer_phone or '—' }}</td>
-          <td>{{ b.hotel }}</td>
-          <td>{{ b.room }}</td>
-          <td>{{ b.checkin }}</td>
-          <td>{{ b.checkout }}</td>
-
-          <td>{{ '%.2f'|format(b.price or 0) }}</td>
-          <td>{{ '%.2f'|format(b.paid or 0) }}</td>
-          <td>{{ '%.2f'|format(remaining if remaining > 0 else 0) }}</td>
-
-          <td>
-            <span class="pill {{ 'bad' if b.status == 'cancelled' else 'ok' }}">
-              {{ 'ملغي' if b.status == 'cancelled' else 'مؤكد' }}
-            </span>
-          </td>
-
-          <td>
-            <div class="actions" style="margin:0">
-
-              <a class="btn light"
-                 href="{{ url_for('invoice', bid=b.id) }}"
-                 target="_blank">
-                الفاتورة
-              </a>
-
-              {% if b.customer_phone %}
-                {% set wa_phone=b.customer_phone|string|replace('+','')|replace(' ','')|replace('-','') %}
-                {% if wa_phone.startswith('0') %}
-                  {% set wa_phone='966' ~ wa_phone[1:] %}
-                {% endif %}
-
-                {% set wa_text='مرحباً ' ~ b.customer ~ '، تفاصيل حجزك ' ~ b.code ~ ' في ' ~ b.hotel ~ ' من ' ~ b.checkin ~ ' إلى ' ~ b.checkout ~ '. الإجمالي: ' ~ ('%.2f'|format(b.price or 0)) ~ '، المدفوع: ' ~ ('%.2f'|format(b.paid or 0)) ~ '، المتبقي: ' ~ ('%.2f'|format(remaining if remaining > 0 else 0)) %}
-
-                <a class="btn"
-                   target="_blank"
-                   rel="noopener"
-                   href="https://wa.me/{{ wa_phone }}?text={{ wa_text|urlencode }}">
-                  واتساب
-                </a>
-              {% endif %}
-
-              {% if b.status != 'cancelled' %}
-              <form method="post"
-                    action="{{ url_for('cancel_booking', bid=b.id) }}"
-                    onsubmit="return confirm('هل تريد إلغاء هذا الحجز؟')">
-                <button class="btn danger" type="submit">إلغاء</button>
-              </form>
-              {% endif %}
-
+            <div class="field">
+                <label>اسم العميل *</label>
+                <input name="name" required placeholder="اسم العميل">
             </div>
-          </td>
-        </tr>
 
+            <div class="field">
+                <label>رقم الجوال</label>
+                <input name="phone" inputmode="tel" placeholder="05xxxxxxxx">
+            </div>
+
+            <div class="field">
+                <label>الفندق *</label>
+                <select name="hotel_id" id="hotel-select" required>
+                    <option value="">اختر الفندق</option>
+                    {% for h in hotels %}
+                    <option value="{{ h.id }}">{{ h.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>الغرفة *</label>
+                <select name="room_id" id="room-select" required>
+                    <option value="">اختر الفندق أولاً</option>
+                    {% for r in rooms %}
+                    <option value="{{ r.id }}"
+                            data-hotel-id="{{ r.hotel_id }}">
+                        {{ r.number }} · {{ r.room_type or 'غرفة' }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>تاريخ الوصول *</label>
+                <input type="date" name="checkin" id="checkin" required>
+            </div>
+
+            <div class="field">
+                <label>تاريخ المغادرة *</label>
+                <input type="date" name="checkout" id="checkout" required>
+            </div>
+
+            <div class="field">
+                <label>سعر الليلة (تحدده بنفسك) *</label>
+                <input type="number" name="manual_nightly_price"
+                       id="manual-nightly-price" min="0" step="0.01"
+                       value="0" required>
+                <small class="manual-note">هذا السعر خاص بهذا الحجز ولا يغيّر سعر الغرفة الأساسي.</small>
+            </div>
+
+            <div class="field">
+                <label>الإجمالي النهائي (يمكن تعديله يدويًا) *</label>
+                <input type="number" name="manual_total" id="manual-total"
+                       min="0" step="0.01" value="0" required>
+                <small class="manual-note">يُحسب تلقائيًا، ويمكنك كتابة إجمالي مختلف بنفسك.</small>
+            </div>
+
+            <div class="field">
+                <label>المبلغ المدفوع</label>
+                <input type="number" name="paid" id="paid"
+                       min="0" step="0.01" value="0">
+            </div>
+
+            <div class="field">
+                <label>طريقة الدفع</label>
+                <select name="payment_method">
+                    <option value="cash">نقدًا</option>
+                    <option value="bank">تحويل بنكي</option>
+                    <option value="card">بطاقة</option>
+                    <option value="moyasar">رابط دفع</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>رابط الدفع (اختياري)</label>
+                <input type="url" name="payment_url" placeholder="https://...">
+            </div>
+
+            <div class="field">
+                <label>ملاحظات الحجز</label>
+                <textarea name="notes" placeholder="أي تفاصيل إضافية عن الحجز"></textarea>
+            </div>
+
+        </div>
+
+        <div class="price-panel">
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span>عدد الليالي</span>
+                    <strong id="nights">0</strong>
+                </div>
+                <div class="summary-item">
+                    <span>الإجمالي</span>
+                    <strong><span id="total-preview">0.00</span> {{ system_settings.currency }}</strong>
+                </div>
+                <div class="summary-item">
+                    <span>المبلغ المدفوع</span>
+                    <strong id="paid-preview">0.00</strong>
+                </div>
+                <div class="summary-item">
+                    <span>المبلغ المتبقي</span>
+                    <strong id="remaining-preview">0.00</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-gold" type="submit">حفظ الحجز</button>
+        </div>
+
+    </form>
+    {% else %}
+        <p class="muted">
+        {% if not hotels %}
+            لا توجد فنادق حالياً. أضف فندقاً أولاً من صفحة الفنادق.
         {% else %}
-        <tr>
-          <td colspan="12" class="muted">لا توجد حجوزات حتى الآن.</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+            لا توجد غرف مسجلة. أضف غرفاً من صفحة الغرف أولاً.
+        {% endif %}
+        </p>
+    {% endif %}
 </section>
+
+<section class="section-card">
+    <h2>سجل الحجوزات</h2>
+
+    <div class="form-grid" style="margin-bottom:15px">
+        <div class="field">
+            <label>بحث</label>
+            <input id="booking-search"
+                   placeholder="ابحث بالعميل أو رقم الحجز أو الفندق أو الغرفة">
+        </div>
+        <div class="field">
+            <label>حالة الحجز</label>
+            <select id="status-filter">
+                <option value="">كل الحالات</option>
+                <option value="confirmed">مؤكد</option>
+                <option value="cancelled">ملغي</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table id="bookings-table">
+            <thead>
+                <tr>
+                    <th>رقم الحجز</th>
+                    <th>العميل</th>
+                    <th>الجوال</th>
+                    <th>الفندق</th>
+                    <th>الغرفة</th>
+                    <th>الوصول</th>
+                    <th>المغادرة</th>
+                    <th>الإجمالي</th>
+                    <th>المدفوع</th>
+                    <th>المتبقي</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                {% set remaining = (b.price or 0) - (b.paid or 0) %}
+                <tr data-status="{{ b.status }}">
+                    <td>{{ b.code }}</td>
+                    <td>{{ b.customer }}</td>
+                    <td>{{ b.customer_phone or '—' }}</td>
+                    <td>{{ b.hotel }}</td>
+                    <td>{{ b.room }}</td>
+                    <td>{{ b.checkin }}</td>
+                    <td>{{ b.checkout }}</td>
+                    <td>{{ '%.2f'|format(b.price or 0) }}</td>
+                    <td>{{ '%.2f'|format(b.paid or 0) }}</td>
+                    <td>{{ '%.2f'|format(remaining if remaining > 0 else 0) }}</td>
+                    <td>
+                        <span class="status-pill {{ 'cancelled' if b.status == 'cancelled' else '' }}">
+                            {{ 'ملغي' if b.status == 'cancelled' else 'مؤكد' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="actions" style="margin:0">
+                            <a class="btn btn-light"
+                               href="{{ url_for('invoice', bid=b.id) }}"
+                               target="_blank">الفاتورة</a>
+
+                            {% if b.customer_phone %}
+                                {% set wa_phone = b.customer_phone|string|replace('+','')|replace(' ','')|replace('-','') %}
+                                {% if wa_phone.startswith('0') %}
+                                    {% set wa_phone = '966' ~ wa_phone[1:] %}
+                                {% endif %}
+                                {% set wa_text = 'مرحباً ' ~ b.customer ~ '، تفاصيل حجزك ' ~ b.code ~ ' في ' ~ b.hotel ~ ' من ' ~ b.checkin ~ ' إلى ' ~ b.checkout ~ '. الإجمالي: ' ~ ('%.2f'|format(b.price or 0)) ~ '، المدفوع: ' ~ ('%.2f'|format(b.paid or 0)) ~ '، المتبقي: ' ~ ('%.2f'|format(remaining if remaining > 0 else 0)) %}
+                                <a class="btn btn-primary" target="_blank" rel="noopener"
+                                   href="https://wa.me/{{ wa_phone }}?text={{ wa_text|urlencode }}">واتساب</a>
+                            {% endif %}
+
+                            {% if b.status != 'cancelled' %}
+                            <form method="post"
+                                  action="{{ url_for('cancel_booking', bid=b.id) }}"
+                                  onsubmit="return confirm('هل تريد إلغاء هذا الحجز؟')">
+                                <button class="btn btn-danger" type="submit">إلغاء</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="12" class="muted">لا توجد حجوزات حتى الآن.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+</div>
 
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
 (function () {
-  const form = document.getElementById('booking-form');
+    const form = document.getElementById('booking-form');
+    const search = document.getElementById('booking-search');
+    const statusFilter = document.getElementById('status-filter');
 
-  const search = document.getElementById('booking-search');
-  const status = document.getElementById('status-filter');
+    if (search && statusFilter) {
+        function filterTable() {
+            const query = search.value.trim().toLowerCase();
+            const selectedStatus = statusFilter.value;
 
-  // البحث وتصفية سجل الحجوزات
-  if (search && status) {
-    function filterTable() {
-      const query = search.value.trim().toLowerCase();
-      const selectedStatus = status.value;
+            document.querySelectorAll('#bookings-table tbody tr[data-status]')
+                .forEach(function (row) {
+                    row.hidden =
+                        (selectedStatus && row.dataset.status !== selectedStatus) ||
+                        !row.innerText.toLowerCase().includes(query);
+                });
+        }
+        search.addEventListener('input', filterTable);
+        statusFilter.addEventListener('change', filterTable);
+    }
 
-      document.querySelectorAll('#bookings-table tbody tr[data-status]')
-        .forEach(function (row) {
-          row.hidden =
-            (selectedStatus && row.dataset.status !== selectedStatus) ||
-            !row.innerText.toLowerCase().includes(query);
+    if (!form) return;
+
+    const hotel = document.getElementById('hotel-select');
+    const room = document.getElementById('room-select');
+    const checkin = document.getElementById('checkin');
+    const checkout = document.getElementById('checkout');
+    const nightlyPrice = document.getElementById('manual-nightly-price');
+    const totalInput = document.getElementById('manual-total');
+    const paid = document.getElementById('paid');
+
+    const nightsEl = document.getElementById('nights');
+    const totalPreview = document.getElementById('total-preview');
+    const paidPreview = document.getElementById('paid-preview');
+    const remainingPreview = document.getElementById('remaining-preview');
+
+    let totalWasEdited = false;
+
+    function getNights() {
+        if (!checkin.value || !checkout.value) return 0;
+        const start = new Date(checkin.value + 'T00:00:00');
+        const end = new Date(checkout.value + 'T00:00:00');
+        const days = Math.round((end - start) / 86400000);
+        return days > 0 ? days : 0;
+    }
+
+    function updateSummary() {
+        const nights = getNights();
+        const nightly = Math.max(0, Number(nightlyPrice.value || 0));
+
+        if (!totalWasEdited) {
+            totalInput.value = (nights * nightly).toFixed(2);
+        }
+
+        const total = Math.max(0, Number(totalInput.value || 0));
+        const paidAmount = Math.max(0, Number(paid.value || 0));
+
+        nightsEl.textContent = nights;
+        totalPreview.textContent = total.toFixed(2);
+        paidPreview.textContent = paidAmount.toFixed(2);
+        remainingPreview.textContent = Math.max(0, total - paidAmount).toFixed(2);
+
+        paid.max = total.toFixed(2);
+    }
+
+    function filterRooms() {
+        const hotelId = hotel.value;
+        let firstRoom = '';
+
+        Array.from(room.options).forEach(function (option) {
+            if (!option.value) {
+                option.hidden = false;
+                return;
+            }
+
+            const show = hotelId !== '' && option.dataset.hotelId === hotelId;
+            option.hidden = !show;
+
+            if (show && !firstRoom) firstRoom = option.value;
         });
+
+        if (!room.value || !room.selectedOptions[0] || room.selectedOptions[0].hidden) {
+            room.value = firstRoom;
+        }
     }
 
-    search.addEventListener('input', filterTable);
-    status.addEventListener('change', filterTable);
-  }
-
-  // إذا لم يظهر نموذج الحجز، لا ننفذ حساباته
-  if (!form) return;
-
-  const hotel = document.getElementById('hotel-select');
-  const room = document.getElementById('room-select');
-  const checkin = document.getElementById('checkin');
-  const checkout = document.getElementById('checkout');
-  const nightsEl = document.getElementById('nights');
-  const totalEl = document.getElementById('total');
-  const paid = document.getElementById('paid');
-
-  function calculate() {
-    let nights = 0;
-
-    if (checkin.value && checkout.value) {
-      const start = new Date(checkin.value + 'T00:00:00');
-      const end = new Date(checkout.value + 'T00:00:00');
-
-      nights = Math.round((end - start) / 86400000);
-
-      if (nights < 0) nights = 0;
-    }
-
-    const selectedRoom = room.selectedOptions[0];
-    const price = selectedRoom && selectedRoom.value
-      ? Number(selectedRoom.dataset.price || 0)
-      : 0;
-
-    const total = nights * price;
-
-    nightsEl.textContent = nights;
-    totalEl.textContent = total.toFixed(2);
-
-    paid.max = total.toFixed(2);
-  }
-
-  function filterRooms() {
-    const hotelId = hotel.value;
-    let firstRoom = '';
-
-    Array.from(room.options).forEach(function (option) {
-      if (!option.value) {
-        option.hidden = false;
-        return;
-      }
-
-      const show = hotelId !== '' &&
-                   option.dataset.hotelId === hotelId;
-
-      option.hidden = !show;
-
-      if (show && !firstRoom) {
-        firstRoom = option.value;
-      }
+    hotel.addEventListener('change', filterRooms);
+    checkin.addEventListener('change', updateSummary);
+    checkout.addEventListener('change', updateSummary);
+    nightlyPrice.addEventListener('input', function () {
+        totalWasEdited = false;
+        updateSummary();
     });
 
-    if (!room.value || !room.selectedOptions[0] ||
-        room.selectedOptions[0].hidden) {
-      room.value = firstRoom;
-    }
+    totalInput.addEventListener('input', function () {
+        totalWasEdited = true;
+        updateSummary();
+    });
 
-    calculate();
-  }
+    paid.addEventListener('input', updateSummary);
 
-  hotel.addEventListener('change', filterRooms);
-  room.addEventListener('change', calculate);
-  checkin.addEventListener('change', calculate);
-  checkout.addEventListener('change', calculate);
+    form.addEventListener('submit', function (event) {
+        const nights = getNights();
+        const total = Number(totalInput.value || 0);
+        const paidAmount = Number(paid.value || 0);
+        const nightly = Number(nightlyPrice.value || 0);
 
-  form.addEventListener('submit', function (event) {
-    if (!hotel.value || !room.value) {
-      event.preventDefault();
-      alert('يرجى اختيار الفندق والغرفة.');
-      return;
-    }
+        if (!hotel.value || !room.value) {
+            event.preventDefault();
+            alert('يرجى اختيار الفندق والغرفة.');
+            return;
+        }
 
-    if (!checkin.value || !checkout.value ||
-        checkout.value <= checkin.value) {
-      event.preventDefault();
-      alert('تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول.');
-      return;
-    }
+        if (!nights) {
+            event.preventDefault();
+            alert('تاريخ المغادرة يجب أن يكون بعد تاريخ الوصول.');
+            return;
+        }
 
-    const paidAmount = Number(paid.value || 0);
-    const totalAmount = Number(totalEl.textContent || 0);
+        if (nightly < 0 || total < 0 || paidAmount < 0 || paidAmount > total) {
+            event.preventDefault();
+            alert('تحقق من الأسعار والمبلغ المدفوع.');
+        }
+    });
 
-    if (paidAmount < 0 || paidAmount > totalAmount) {
-      event.preventDefault();
-      alert('يرجى التأكد من المبلغ المدفوع، يجب ألا يتجاوز إجمالي الحجز.');
-      return;
-    }
-  });
-
-  filterRooms();
+    filterRooms();
+    updateSummary();
 })();
 </script>
 {% endblock %}
