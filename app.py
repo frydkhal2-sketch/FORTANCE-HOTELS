@@ -295,7 +295,13 @@ def init_db():
             column,
             definition
         )
-
+ensure_column(
+    connection,
+    "group_booking_rooms",
+    "nightly_price",
+    "REAL NOT NULL DEFAULT 0"
+)
+    
     group_columns = (
         ("payment_method", "TEXT DEFAULT 'cash'"),
         ("payment_url", "TEXT DEFAULT ''"),
