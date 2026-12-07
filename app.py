@@ -1748,8 +1748,9 @@ def cancel_booking(bid):
     return redirect(url_for("bookings"))
 
 
+
 # =========================================================
-# الحجوزات الجماعية
+# الحجوزات الجماعية - أسعار يدوية لكل غرفة
 # =========================================================
 
 @app.route("/group-bookings", methods=["GET", "POST"])
@@ -1760,42 +1761,51 @@ def group_bookings():
     if request.method == "POST":
         form = request.form
 
-        group_name = form.get(
-            "group_name",
-            ""
-        ).strip()
-
-        hotel_id = form.get(
-            "hotel_id",
-            ""
-        ).strip()
-
-        room_ids = list(dict.fromkeys(
-            room_id
-            for room_id in form.getlist("room_ids")
-            if room_id
-        ))
-
-        checkin = form.get("checkin", "")
-        checkout = form.get("checkout", "")
-
         try:
+            group_name = form.get("group_name", "").strip()
+            hotel_id = form.get("hotel_id", "").strip()
+            checkin = form.get("checkin", "").strip()
+            checkout = form.get("checkout", "").strip()
+
+            room_ids = list(dict.fromkeys(
+                value for value in form.getlist("room_ids") if value
+            ))
+
             if not group_name or not hotel_id or not room_ids:
-                raise ValueError
+                raise ValueError("بيانات المجموعة أو الغرف ناقصة")
 
-            nights = parse_nights(
-                checkin,
-                checkout
-            )
+            nights = parse_nights(checkin, checkout)
 
-            guests = int(
-                form.get("guests", "0") or 0
-            )
-
+            guests = int(form.get("guests", "0") or 0)
             if guests < 0:
-                raise ValueError
+                raise ValueError("عدد الضيوف غير صحيح")
+
+            # التحقق من الفندق
+            hotel = conn.execute(
+                "SELECT id FROM hotels WHERE id=? AND active=1",
+                (hotel_id,)
+            ).fetchone()
+
+            if not hotel:
+                raise ValueError("الفندق غير موجود أو غير نشط")
+
+            # التحقق من الشركة إن تم اختيارها
+            company_id = form.get("company_id") or None
+
+            if company_id:
+                company = conn.execute(
+                    """
+                    SELECT id FROM companies
+                    WHERE id=? AND active=1
+                    """,
+                    (company_id,)
+                ).fetchone()
+
+                if not company:
+                    raise ValueError("الشركة المختارة غير صحيحة")
 
             rooms_selected = []
+            room_prices = {}
 
             for room_id in room_ids:
                 room = conn.execute(
@@ -1808,66 +1818,51 @@ def group_bookings():
                 ).fetchone()
 
                 if not room:
-                    raise ValueError
+                    raise ValueError("إحدى الغرف لا تتبع الفندق المختار")
 
                 if room["status"] in {
                     "maintenance",
                     "out_of_service",
                     "cleaning"
                 }:
-                    raise ValueError
+                    raise ValueError("إحدى الغرف خارج الخدمة")
 
-                if room_conflict(
-                    conn,
-                    room_id,
-                    checkin,
-                    checkout
-                ):
-                    raise ValueError
+                if room_conflict(conn, room_id, checkin, checkout):
+                    raise ValueError("إحدى الغرف محجوزة في هذه الفترة")
 
+                # سعر الليلة المرسل لكل غرفة من النموذج
+                raw_price = form.get(
+                    f"room_price_{room_id}", ""
+                ).strip()
+
+                if raw_price == "":
+                    raise ValueError("يرجى إدخال سعر كل غرفة محددة")
+
+                nightly_price = safe_float(raw_price)
+
+                if nightly_price < 0:
+                    raise ValueError("سعر الغرفة غير صحيح")
+
+                room_prices[str(room_id)] = nightly_price
                 rooms_selected.append(room)
 
+            # حساب الإجمالي من الأسعار اليدوية
             total = sum(
-                float(room["price"] or 0) * nights
+                room_prices[str(room["id"])] * nights
                 for room in rooms_selected
             )
 
-            paid = safe_float(
-                form.get("paid", "0")
-            )
+            paid = safe_float(form.get("paid", "0"))
 
-            if paid > total:
-                raise ValueError
+            if paid < 0 or paid > total:
+                raise ValueError("المبلغ المدفوع أكبر من الإجمالي أو غير صحيح")
 
-            company_id = (
-                form.get("company_id") or None
-            )
-
-            if company_id:
-                company_exists = conn.execute(
-                    """
-                    SELECT 1
-                    FROM companies
-                    WHERE id=? AND active=1
-                    """,
-                    (company_id,)
-                ).fetchone()
-
-                if not company_exists:
-                    raise ValueError
+            payment_method = form.get("payment_method", "cash").strip()
+            payment_url = form.get("payment_url", "").strip()
 
             code = generate_code("GR")
 
-            payment_method = form.get(
-                "payment_method",
-                "cash"
-            )
-
-            payment_url = form.get(
-                "payment_url",
-                ""
-            ).strip()
-
+            # حفظ بيانات المجموعة
             group_id = conn.execute(
                 """
                 INSERT INTO group_bookings(
@@ -1917,24 +1912,26 @@ def group_bookings():
                 )
             ).lastrowid
 
+            # حفظ سعر الليلة والإجمالي لكل غرفة
             for room in rooms_selected:
-                room_price = (
-                    float(room["price"] or 0) * nights
-                )
+                nightly_price = room_prices[str(room["id"])]
+                room_total = nightly_price * nights
 
                 conn.execute(
                     """
                     INSERT INTO group_booking_rooms(
                         group_booking_id,
                         room_id,
-                        price
+                        price,
+                        nightly_price
                     )
-                    VALUES(?, ?, ?)
+                    VALUES(?, ?, ?, ?)
                     """,
                     (
                         group_id,
                         room["id"],
-                        room_price
+                        room_total,
+                        nightly_price
                     )
                 )
 
@@ -1947,6 +1944,7 @@ def group_bookings():
                     (room["id"],)
                 )
 
+            # تسجيل الدفعة
             if paid > 0:
                 conn.execute(
                     """
@@ -1975,7 +1973,9 @@ def group_bookings():
             conn.commit()
 
             flash(
-                f"تم إنشاء حجز المجموعة {code} لعدد {len(rooms_selected)} غرفة.",
+                f"تم إنشاء حجز المجموعة {code} بنجاح "
+                f"لعدد {len(rooms_selected)} غرفة. "
+                f"الإجمالي {total:.2f} ريال.",
                 "ok"
             )
 
@@ -1984,18 +1984,21 @@ def group_bookings():
             TypeError,
             KeyError,
             sqlite3.IntegrityError
-        ):
+        ) as error:
             conn.rollback()
+            app.logger.exception("Group booking creation failed")
 
             flash(
-                "تعذر إنشاء حجز المجموعة. تحقق من الفندق والغرف والتواريخ والمبالغ والتعارضات.",
+                "تعذر إنشاء حجز المجموعة: " + str(error),
                 "error"
             )
 
-        conn.close()
+        finally:
+            conn.close()
 
         return redirect(url_for("group_bookings"))
 
+    # عرض سجل المجموعات
     rows = conn.execute(
         """
         SELECT
@@ -2034,11 +2037,12 @@ def group_bookings():
             h.name AS hotel
         FROM rooms r
         JOIN hotels h ON h.id=r.hotel_id
-        WHERE r.status NOT IN(
-            'maintenance',
-            'out_of_service',
-            'cleaning'
-        )
+        WHERE h.active=1
+          AND r.status NOT IN(
+              'maintenance',
+              'out_of_service',
+              'cleaning'
+          )
         ORDER BY h.name, r.number
         """
     ).fetchall()
@@ -2052,6 +2056,7 @@ def group_bookings():
         companies=companies_list,
         rooms=rooms_list
     )
+
 
 
 # =========================================================
