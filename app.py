@@ -276,6 +276,8 @@ def init_db():
         created_at TEXT NOT NULL,
         created_by INTEGER
     );
+
+    
     # أعمدة إضافية للحجوزات القديمة والجديدة
     booking_columns = (
         ("payment_method", "TEXT DEFAULT 'cash'"),
@@ -285,6 +287,7 @@ def init_db():
         ("moyasar_invoice_id", "TEXT DEFAULT ''"),
         ("payment_status", "TEXT DEFAULT 'pending'"),
         ("manual_nightly_price", "REAL DEFAULT 0"),
+   
     )
 
     for column, definition in booking_columns:
@@ -294,6 +297,7 @@ def init_db():
             column,
             definition
         )
+        
 
     # أعمدة إضافية للحجوزات الجماعية
     group_columns = (
