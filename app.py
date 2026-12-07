@@ -276,8 +276,6 @@ def init_db():
         created_at TEXT NOT NULL,
         created_by INTEGER
     );
-    """)
-
     # أعمدة إضافية للحجوزات القديمة والجديدة
     booking_columns = (
         ("payment_method", "TEXT DEFAULT 'cash'"),
@@ -286,6 +284,7 @@ def init_db():
         ("group_booking_id", "INTEGER"),
         ("moyasar_invoice_id", "TEXT DEFAULT ''"),
         ("payment_status", "TEXT DEFAULT 'pending'"),
+        ("manual_nightly_price", "REAL DEFAULT 0"),
     )
 
     for column, definition in booking_columns:
@@ -295,13 +294,8 @@ def init_db():
             column,
             definition
         )
-ensure_column(
-    connection,
-    "group_booking_rooms",
-    "nightly_price",
-    "REAL NOT NULL DEFAULT 0"
-)
-    
+
+    # أعمدة إضافية للحجوزات الجماعية
     group_columns = (
         ("payment_method", "TEXT DEFAULT 'cash'"),
         ("payment_url", "TEXT DEFAULT ''"),
@@ -316,6 +310,49 @@ ensure_column(
             definition
         )
 
+    # إضافة السعر الليلي لكل غرفة في الحجز الجماعي
+    ensure_column(
+        conn,
+        "group_booking_rooms",
+        "nightly_price",
+        "REAL DEFAULT 0"
+    )
+
+    # تحديث أسعار الحجوزات الفردية القديمة
+    conn.execute("""
+        UPDATE bookings
+        SET manual_nightly_price =
+            CASE
+                WHEN nights > 0 THEN price / nights
+                ELSE 0
+            END
+        WHERE manual_nightly_price = 0
+    """)
+
+    # تحديث أسعار الغرف في الحجوزات الجماعية القديمة
+    conn.execute("""
+        UPDATE group_booking_rooms
+        SET nightly_price =
+            CASE
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM group_bookings gb
+                    WHERE gb.id = group_booking_rooms.group_booking_id
+                      AND gb.checkin IS NOT NULL
+                      AND gb.checkout IS NOT NULL
+                      AND julianday(gb.checkout) > julianday(gb.checkin)
+                )
+                THEN price / (
+                    SELECT julianday(gb.checkout) - julianday(gb.checkin)
+                    FROM group_bookings gb
+                    WHERE gb.id = group_booking_rooms.group_booking_id
+                )
+                ELSE 0
+            END
+        WHERE nightly_price = 0
+    """)
+
+   
         # السعر اليدوي للحجز الفردي
     ensure_column(
         conn,
