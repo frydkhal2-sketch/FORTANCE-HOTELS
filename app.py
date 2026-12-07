@@ -1418,6 +1418,7 @@ def room_status(rid):
 # الحجوزات الفردية
 # =========================================================
 
+
 @app.route("/bookings", methods=["GET", "POST"])
 @login_required
 def bookings():
@@ -1426,34 +1427,18 @@ def bookings():
     if request.method == "POST":
         form = request.form
 
-        name = form.get(
-            "name",
-            form.get("customer", "")
-        ).strip()
-
-        phone = form.get("phone", "").strip()
-
-        hotel_id = form.get(
-            "hotel_id",
-            form.get("hotel", "")
-        )
-
-        room_id = form.get(
-            "room_id",
-            form.get("room", "")
-        )
-
-        checkin = form.get("checkin", "")
-        checkout = form.get("checkout", "")
-
         try:
-            if not name:
-                raise ValueError
+            name = form.get("name", "").strip()
+            phone = form.get("phone", "").strip()
+            hotel_id = form.get("hotel_id", "").strip()
+            room_id = form.get("room_id", "").strip()
+            checkin = form.get("checkin", "").strip()
+            checkout = form.get("checkout", "").strip()
 
-            nights = parse_nights(
-                checkin,
-                checkout
-            )
+            if not name or not hotel_id or not room_id:
+                raise ValueError("بيانات الحجز ناقصة")
+
+            nights = parse_nights(checkin, checkout)
 
             room = conn.execute(
                 """
@@ -1465,31 +1450,54 @@ def bookings():
             ).fetchone()
 
             if not room:
-                raise ValueError
+                raise ValueError("الغرفة غير موجودة")
 
             if room["status"] in {
                 "maintenance",
                 "out_of_service",
                 "cleaning"
             }:
-                raise ValueError
+                raise ValueError("الغرفة غير متاحة")
 
-            if room_conflict(
-                conn,
-                room_id,
-                checkin,
-                checkout
-            ):
-                raise ValueError
+            if room_conflict(conn, room_id, checkin, checkout):
+                raise ValueError("الغرفة محجوزة في هذه الفترة")
 
-            customer = conn.execute(
-                """
-                SELECT id
-                FROM customers
-                WHERE phone=? AND phone!=''
-                """,
-                (phone,)
-            ).fetchone()
+            # السعر الذي يكتبه المستخدم بنفسه
+            nightly_price = safe_float(
+                form.get("manual_nightly_price", "0")
+            )
+
+            if nightly_price < 0:
+                raise ValueError("السعر غير صحيح")
+
+            # الإجمالي اليدوي، وإذا لم يرسل نستخدم سعر الليلة × الليالي
+            manual_total_value = form.get("manual_total", "").strip()
+
+            if manual_total_value:
+                total_price = safe_float(manual_total_value)
+            else:
+                total_price = nightly_price * nights
+
+            if total_price < 0:
+                raise ValueError("الإجمالي غير صحيح")
+
+            paid = safe_float(form.get("paid", "0"))
+
+            if paid < 0 or paid > total_price:
+                raise ValueError("المبلغ المدفوع غير صحيح")
+
+            # البحث عن العميل أو إنشاء عميل جديد
+            customer = None
+
+            if phone:
+                customer = conn.execute(
+                    """
+                    SELECT id
+                    FROM customers
+                    WHERE phone=? AND phone!=''
+                    """,
+                    (phone,)
+                ).fetchone()
 
             if customer:
                 customer_id = customer["id"]
@@ -1502,7 +1510,6 @@ def bookings():
                     """,
                     (name, customer_id)
                 )
-
             else:
                 customer_id = conn.execute(
                     """
@@ -1522,26 +1529,10 @@ def bookings():
                     )
                 ).lastrowid
 
-            price = float(room["price"] or 0) * nights
-
-            paid = safe_float(
-                form.get("paid", "0")
-            )
-
-            if paid > price:
-                raise ValueError
-
             code = generate_code("BK")
 
-            method = form.get(
-                "payment_method",
-                "cash"
-            )
-
-            payment_url = form.get(
-                "payment_url",
-                ""
-            ).strip()
+            method = form.get("payment_method", "cash")
+            payment_url = form.get("payment_url", "").strip()
 
             booking_id = conn.execute(
                 """
@@ -1559,9 +1550,10 @@ def bookings():
                     created_by,
                     created_at,
                     payment_method,
-                    payment_url
+                    payment_url,
+                    manual_nightly_price
                 )
-                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     code,
@@ -1571,13 +1563,14 @@ def bookings():
                     checkin,
                     checkout,
                     nights,
-                    price,
+                    total_price,
                     paid,
                     "confirmed",
                     session["uid"],
                     datetime.now().isoformat(),
                     method,
-                    payment_url
+                    payment_url,
+                    nightly_price
                 )
             ).lastrowid
 
@@ -1618,7 +1611,7 @@ def bookings():
             conn.commit()
 
             flash(
-                f"تم إنشاء الحجز {code}.",
+                f"تم إنشاء الحجز {code} بنجاح.",
                 "ok"
             )
 
@@ -1627,15 +1620,18 @@ def bookings():
             TypeError,
             KeyError,
             sqlite3.IntegrityError
-        ):
+        ) as error:
             conn.rollback()
 
+            app.logger.exception("Booking creation failed")
+
             flash(
-                "تعذر إنشاء الحجز. تحقق من الاسم والتواريخ والفندق والغرفة والمبلغ.",
+                "تعذر إنشاء الحجز. تحقق من بيانات العميل والغرفة والتواريخ والأسعار.",
                 "error"
             )
 
-        conn.close()
+        finally:
+            conn.close()
 
         return redirect(url_for("bookings"))
 
@@ -1686,6 +1682,7 @@ def bookings():
         hotels=hotels_list,
         rooms=rooms_list
     )
+
 
 
 # =========================================================
