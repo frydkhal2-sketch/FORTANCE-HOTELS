@@ -277,7 +277,6 @@ def init_db():
         created_at TEXT NOT NULL,
         created_by INTEGER
     );
-
     
     # أعمدة إضافية للحجوزات القديمة والجديدة
     booking_columns = (
@@ -287,9 +286,8 @@ def init_db():
         ("group_booking_id", "INTEGER"),
         ("moyasar_invoice_id", "TEXT DEFAULT ''"),
         ("payment_status", "TEXT DEFAULT 'pending'"),
-        ("manual_nightly_price", "REAL DEFAULT 0"),
-   
-    )
+        ("manual_nightly_price", "REAL DEFAULT 0"), )
+
 
     for column, definition in booking_columns:
         ensure_column(
@@ -464,9 +462,8 @@ def init_db():
         """
         INSERT INTO settings(key, value)
         VALUES('initial_rooms_cleanup', 'done')
-        ON CONFLICT(key) DO NOTHING
-        """
-    )
+        ON CONFLICT(key) DO NOTHING  """)
+
 
     conn.commit()
     conn.close()
