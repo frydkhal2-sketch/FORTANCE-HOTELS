@@ -138,208 +138,187 @@ def save_setting(conn, key, value):
 def init_db():
     conn = db()
 
-    conn.executescript("""
-    CREATE TABLE IF NOT EXISTS employees (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        username TEXT UNIQUE NOT NULL,
-        password TEXT NOT NULL,
-        role TEXT NOT NULL DEFAULT 'reception',
-        active INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL
-    );
+    try:
+        # إنشاء الجداول الأساسية فقط داخل executescript.
+        conn.executescript("""
+        CREATE TABLE IF NOT EXISTS employees (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'reception',
+            active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL
+        );
 
-    CREATE TABLE IF NOT EXISTS hotels (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        city TEXT,
-        phone TEXT,
-        notes TEXT,
-        active INTEGER DEFAULT 1
-    );
+        CREATE TABLE IF NOT EXISTS hotels (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            city TEXT,
+            phone TEXT,
+            notes TEXT,
+            active INTEGER DEFAULT 1
+        );
 
-    CREATE TABLE IF NOT EXISTS rooms (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        hotel_id INTEGER NOT NULL,
-        number TEXT NOT NULL,
-        room_type TEXT,
-        price REAL NOT NULL DEFAULT 0,
-        status TEXT NOT NULL DEFAULT 'available',
-        UNIQUE(hotel_id, number),
-        FOREIGN KEY(hotel_id) REFERENCES hotels(id)
-    );
+        CREATE TABLE IF NOT EXISTS rooms (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            hotel_id INTEGER NOT NULL,
+            number TEXT NOT NULL,
+            room_type TEXT,
+            price REAL NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'available',
+            UNIQUE(hotel_id, number),
+            FOREIGN KEY(hotel_id) REFERENCES hotels(id)
+        );
 
-    CREATE TABLE IF NOT EXISTS customers (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        phone TEXT,
-        notes TEXT,
-        created_at TEXT NOT NULL
-    );
+        CREATE TABLE IF NOT EXISTS customers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            phone TEXT,
+            notes TEXT,
+            created_at TEXT NOT NULL
+        );
 
-    CREATE TABLE IF NOT EXISTS companies (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        contact_name TEXT,
-        phone TEXT,
-        email TEXT,
-        tax_number TEXT,
-        notes TEXT,
-        active INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL
-    );
+        CREATE TABLE IF NOT EXISTS companies (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            contact_name TEXT,
+            phone TEXT,
+            email TEXT,
+            tax_number TEXT,
+            notes TEXT,
+            active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL
+        );
 
-    CREATE TABLE IF NOT EXISTS bookings (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        code TEXT UNIQUE NOT NULL,
-        customer_id INTEGER NOT NULL,
-        hotel_id INTEGER NOT NULL,
-        room_id INTEGER NOT NULL,
-        checkin TEXT NOT NULL,
-        checkout TEXT NOT NULL,
-        nights INTEGER NOT NULL,
-        price REAL NOT NULL,
-        paid REAL NOT NULL DEFAULT 0,
-        status TEXT NOT NULL DEFAULT 'confirmed',
-        created_by INTEGER,
-        created_at TEXT NOT NULL,
-        FOREIGN KEY(customer_id) REFERENCES customers(id),
-        FOREIGN KEY(hotel_id) REFERENCES hotels(id),
-        FOREIGN KEY(room_id) REFERENCES rooms(id)
-    );
+        CREATE TABLE IF NOT EXISTS bookings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            code TEXT UNIQUE NOT NULL,
+            customer_id INTEGER NOT NULL,
+            hotel_id INTEGER NOT NULL,
+            room_id INTEGER NOT NULL,
+            checkin TEXT NOT NULL,
+            checkout TEXT NOT NULL,
+            nights INTEGER NOT NULL,
+            price REAL NOT NULL,
+            paid REAL NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'confirmed',
+            created_by INTEGER,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY(customer_id) REFERENCES customers(id),
+            FOREIGN KEY(hotel_id) REFERENCES hotels(id),
+            FOREIGN KEY(room_id) REFERENCES rooms(id)
+        );
 
-    CREATE TABLE IF NOT EXISTS group_bookings (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        code TEXT UNIQUE NOT NULL,
-        group_name TEXT NOT NULL,
-        contact_name TEXT,
-        phone TEXT,
-        company_id INTEGER,
-        hotel_id INTEGER NOT NULL,
-        checkin TEXT NOT NULL,
-        checkout TEXT NOT NULL,
-        guests INTEGER NOT NULL DEFAULT 0,
-        rooms_count INTEGER NOT NULL DEFAULT 0,
-        total REAL NOT NULL DEFAULT 0,
-        paid REAL NOT NULL DEFAULT 0,
-        status TEXT NOT NULL DEFAULT 'confirmed',
-        notes TEXT,
-        created_by INTEGER,
-        created_at TEXT NOT NULL,
-        FOREIGN KEY(company_id) REFERENCES companies(id),
-        FOREIGN KEY(hotel_id) REFERENCES hotels(id)
-    );
+        CREATE TABLE IF NOT EXISTS group_bookings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            code TEXT UNIQUE NOT NULL,
+            group_name TEXT NOT NULL,
+            contact_name TEXT,
+            phone TEXT,
+            company_id INTEGER,
+            hotel_id INTEGER NOT NULL,
+            checkin TEXT NOT NULL,
+            checkout TEXT NOT NULL,
+            guests INTEGER NOT NULL DEFAULT 0,
+            rooms_count INTEGER NOT NULL DEFAULT 0,
+            total REAL NOT NULL DEFAULT 0,
+            paid REAL NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'confirmed',
+            notes TEXT,
+            created_by INTEGER,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY(company_id) REFERENCES companies(id),
+            FOREIGN KEY(hotel_id) REFERENCES hotels(id)
+        );
 
-    CREATE TABLE IF NOT EXISTS group_booking_rooms (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        group_booking_id INTEGER NOT NULL,
-        room_id INTEGER NOT NULL,
-        price REAL NOT NULL DEFAULT 0,
-        FOREIGN KEY(group_booking_id)
-            REFERENCES group_bookings(id) ON DELETE CASCADE,
-        FOREIGN KEY(room_id) REFERENCES rooms(id)
-    );
+        CREATE TABLE IF NOT EXISTS group_booking_rooms (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            group_booking_id INTEGER NOT NULL,
+            room_id INTEGER NOT NULL,
+            price REAL NOT NULL DEFAULT 0,
+            FOREIGN KEY(group_booking_id)
+                REFERENCES group_bookings(id) ON DELETE CASCADE,
+            FOREIGN KEY(room_id) REFERENCES rooms(id)
+        );
 
-    CREATE TABLE IF NOT EXISTS seasons (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        start_date TEXT NOT NULL,
-        end_date TEXT NOT NULL,
-        notes TEXT
-    );
+        CREATE TABLE IF NOT EXISTS seasons (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            notes TEXT
+        );
 
-    CREATE TABLE IF NOT EXISTS settings (
-        key TEXT PRIMARY KEY,
-        value TEXT
-    );
+        CREATE TABLE IF NOT EXISTS settings (
+            key TEXT PRIMARY KEY,
+            value TEXT
+        );
 
-    CREATE TABLE IF NOT EXISTS payments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        booking_id INTEGER,
-        group_booking_id INTEGER,
-        amount REAL NOT NULL,
-        method TEXT,
-        payment_url TEXT,
-        status TEXT NOT NULL DEFAULT 'pending',
-        reference TEXT,
-        created_at TEXT NOT NULL,
-        created_by INTEGER
-    );
+        CREATE TABLE IF NOT EXISTS payments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            booking_id INTEGER,
+            group_booking_id INTEGER,
+            amount REAL NOT NULL,
+            method TEXT,
+            payment_url TEXT,
+            status TEXT NOT NULL DEFAULT 'pending',
+            reference TEXT,
+            created_at TEXT NOT NULL,
+            created_by INTEGER
+        );
 
-    CREATE TABLE IF NOT EXISTS expenses (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        hotel_id INTEGER,
-        expense_date TEXT NOT NULL,
-        category TEXT NOT NULL,
-        description TEXT,
-        amount REAL NOT NULL DEFAULT 0,
-        payment_method TEXT DEFAULT 'cash',
-        created_at TEXT NOT NULL,
-        created_by INTEGER
-    );
-    
-    # أعمدة إضافية للحجوزات القديمة والجديدة
-    booking_columns = (
-        ("payment_method", "TEXT DEFAULT 'cash'"),
-        ("payment_url", "TEXT DEFAULT ''"),
-        ("company_id", "INTEGER"),
-        ("group_booking_id", "INTEGER"),
-        ("moyasar_invoice_id", "TEXT DEFAULT ''"),
-        ("payment_status", "TEXT DEFAULT 'pending'"),
-        ("manual_nightly_price", "REAL DEFAULT 0"), )
+        CREATE TABLE IF NOT EXISTS expenses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            hotel_id INTEGER,
+            expense_date TEXT NOT NULL,
+            category TEXT NOT NULL,
+            description TEXT,
+            amount REAL NOT NULL DEFAULT 0,
+            payment_method TEXT DEFAULT 'cash',
+            created_at TEXT NOT NULL,
+            created_by INTEGER
+        );
+        """)
 
-
-    for column, definition in booking_columns:
-        ensure_column(
-            conn,
-            "bookings",
-            column,
-            definition
+        # ترقية قاعدة البيانات الموجودة بإضافة الأعمدة الناقصة فقط.
+        booking_columns = (
+            ("payment_method", "TEXT DEFAULT 'cash'"),
+            ("payment_url", "TEXT DEFAULT ''"),
+            ("company_id", "INTEGER"),
+            ("group_booking_id", "INTEGER"),
+            ("moyasar_invoice_id", "TEXT DEFAULT ''"),
+            ("payment_status", "TEXT DEFAULT 'pending'"),
+            ("manual_nightly_price", "REAL DEFAULT 0"),
         )
-        
+        for column, definition in booking_columns:
+            ensure_column(conn, "bookings", column, definition)
 
-    # أعمدة إضافية للحجوزات الجماعية
-    group_columns = (
-        ("payment_method", "TEXT DEFAULT 'cash'"),
-        ("payment_url", "TEXT DEFAULT ''"),
-        ("payment_status", "TEXT DEFAULT 'pending'"),
-    )
+        group_columns = (
+            ("payment_method", "TEXT DEFAULT 'cash'"),
+            ("payment_url", "TEXT DEFAULT ''"),
+            ("payment_status", "TEXT DEFAULT 'pending'"),
+        )
+        for column, definition in group_columns:
+            ensure_column(conn, "group_bookings", column, definition)
 
-    for column, definition in group_columns:
         ensure_column(
-            conn,
-            "group_bookings",
-            column,
-            definition
+            conn, "group_booking_rooms", "nightly_price", "REAL DEFAULT 0"
         )
 
-    # إضافة السعر الليلي لكل غرفة في الحجز الجماعي
-    ensure_column(
-        conn,
-        "group_booking_rooms",
-        "nightly_price",
-        "REAL DEFAULT 0"
-    )
+        # تعبئة السعر الليلي للسجلات القديمة فقط، دون تغيير الإجماليات.
+        conn.execute("""
+            UPDATE bookings
+            SET manual_nightly_price =
+                CASE WHEN nights > 0 THEN price / nights ELSE 0 END
+            WHERE manual_nightly_price = 0
+        """)
 
-    # تحديث أسعار الحجوزات الفردية القديمة
-    conn.execute("""
-        UPDATE bookings
-        SET manual_nightly_price =
-            CASE
-                WHEN nights > 0 THEN price / nights
-                ELSE 0
-            END
-        WHERE manual_nightly_price = 0
-    """)
-
-    # تحديث أسعار الغرف في الحجوزات الجماعية القديمة
-    conn.execute("""
-        UPDATE group_booking_rooms
-        SET nightly_price =
-            CASE
+        conn.execute("""
+            UPDATE group_booking_rooms
+            SET nightly_price = CASE
                 WHEN EXISTS (
-                    SELECT 1
-                    FROM group_bookings gb
+                    SELECT 1 FROM group_bookings gb
                     WHERE gb.id = group_booking_rooms.group_booking_id
                       AND gb.checkin IS NOT NULL
                       AND gb.checkout IS NOT NULL
@@ -352,121 +331,42 @@ def init_db():
                 )
                 ELSE 0
             END
-        WHERE nightly_price = 0
-    """)
+            WHERE nightly_price = 0
+        """)
 
-   
-        # السعر اليدوي للحجز الفردي
-    ensure_column(
-        conn,
-        "bookings",
-        "manual_nightly_price",
-        "REAL DEFAULT 0"
-    )
-
-    # السعر اليدوي لكل غرفة في المجموعة
-    ensure_column(
-        conn,
-        "group_booking_rooms",
-        "nightly_price",
-        "REAL DEFAULT 0"
-    )
-        # تعبئة الأسعار القديمة دون تغيير إجمالي الحجوزات السابقة
-    conn.execute("""
-        UPDATE bookings
-        SET manual_nightly_price =
-            CASE
-                WHEN nights > 0 THEN price / nights
-                ELSE 0
-            END
-        WHERE manual_nightly_price = 0
-    """)
-
-    conn.execute("""
-        UPDATE group_booking_rooms
-        SET nightly_price =
-            CASE
-                WHEN EXISTS (
-                    SELECT 1
-                    FROM group_bookings gb
-                    WHERE gb.id = group_booking_rooms.group_booking_id
-                      AND gb.checkin IS NOT NULL
-                      AND gb.checkout IS NOT NULL
-                      AND julianday(gb.checkout) > julianday(gb.checkin)
-                )
-                THEN price / (
-                    SELECT julianday(gb.checkout) - julianday(gb.checkin)
-                    FROM group_bookings gb
-                    WHERE gb.id = group_booking_rooms.group_booking_id
-                )
-                ELSE 0
-            END
-        WHERE nightly_price = 0
-    """)
-
-    # إعدادات النظام الافتراضية
-    for key, value in DEFAULT_SETTINGS.items():
-        conn.execute(
-            """
-            INSERT INTO settings(key, value)
-            VALUES(?, ?)
-            ON CONFLICT(key) DO NOTHING
-            """,
-            (key, value)
-        )
-
-    # إنشاء حساب المدير عند أول تشغيل فقط
-    employee_count = conn.execute(
-        "SELECT COUNT(*) FROM employees"
-    ).fetchone()[0]
-
-    if employee_count == 0:
-        conn.execute(
-            """
-            INSERT INTO employees(
-                name, username, password, role, created_at
+        # الإعدادات الافتراضية لا تستبدل إعدادات المستخدم الحالية.
+        for key, value in DEFAULT_SETTINGS.items():
+            conn.execute(
+                """INSERT INTO settings(key, value) VALUES(?, ?)
+                   ON CONFLICT(key) DO NOTHING""",
+                (key, value),
             )
-            VALUES(?, ?, ?, ?, ?)
-            """,
-            (
-                "مدير النظام",
-                "admin",
-                hash_pw("ChangeMe123!"),
-                "admin",
-                datetime.now().isoformat()
+
+        # إنشاء حساب المدير عند أول تشغيل فقط.
+        employee_count = conn.execute(
+            "SELECT COUNT(*) FROM employees"
+        ).fetchone()[0]
+        if employee_count == 0:
+            conn.execute(
+                """INSERT INTO employees(
+                       name, username, password, role, created_at
+                   ) VALUES(?, ?, ?, ?, ?)""",
+                (
+                    "مدير النظام",
+                    "admin",
+                    hash_pw("ChangeMe123!"),
+                    "admin",
+                    datetime.now().isoformat(),
+                ),
             )
-        )
 
-    # إنشاء الفندق الافتراضي عند عدم وجود فنادق
-    hotel_count = conn.execute(
-        "SELECT COUNT(*) FROM hotels"
-    ).fetchone()[0]
-
-    if hotel_count == 0:
-        conn.execute(
-            """
-            INSERT INTO hotels(name, city, phone)
-            VALUES(?, ?, ?)
-            """,
-            (
-                "فندق ريان الجوار",
-                "مكة المكرمة",
-                ""
-            )
-        )
-
-    # لا يتم إنشاء غرف تجريبية تلقائيًا
-    # ولا يتم حذف أي بيانات قديمة
-
-    conn.execute(
-        """
-        INSERT INTO settings(key, value)
-        VALUES('initial_rooms_cleanup', 'done')
-        ON CONFLICT(key) DO NOTHING  """)
-
-
-    conn.commit()
-    conn.close()
+        # لا نضيف فندقاً افتراضياً ولا غرفاً تجريبية؛ المستخدم يضيفها بنفسه.
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
 
 
 # =========================================================
