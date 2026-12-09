@@ -1,0 +1,279 @@
+
+{% extends "base.html" %}
+
+{% block title %}فاتورة الغرفة | FORTANCE HOTELS{% endblock %}
+{% block page_title %}فاتورة الغرفة{% endblock %}
+
+{% block content %}
+<style>
+.room-invoice-page {
+    direction: rtl;
+    color: #17243a;
+}
+.room-invoice-page .invoice-sheet {
+    max-width: 850px;
+    margin: 20px auto;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #e5eaf1;
+    border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(15, 35, 60, .07);
+}
+.room-invoice-page .head {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    border-bottom: 3px solid #d9a83f;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+}
+.room-invoice-page .brand {
+    color: #102844;
+    font-size: 25px;
+    font-weight: 900;
+}
+.room-invoice-page .muted {
+    color: #718096;
+    font-size: 13px;
+}
+.room-invoice-page h3 {
+    color: #102844;
+    font-size: 16px;
+    margin: 22px 0 12px;
+}
+.room-invoice-page .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.room-invoice-page .info {
+    background: #f7f9fc;
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+    padding: 13px;
+}
+.room-invoice-page .info small {
+    display: block;
+    color: #718096;
+    margin-bottom: 5px;
+}
+.room-invoice-page .totals {
+    max-width: 390px;
+    margin: 22px 0 0 auto;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid #e5eaf1;
+    background: #f7f9fc;
+}
+.room-invoice-page .line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+}
+.room-invoice-page .grand {
+    color: #102844;
+    font-size: 19px;
+    font-weight: 900;
+    border-bottom: 1px solid #dce3ec;
+}
+.room-invoice-page .remaining {
+    color: #b7791f;
+    font-weight: 900;
+}
+.room-invoice-page .actions {
+    max-width: 850px;
+    margin: 15px auto;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.room-invoice-page .btn {
+    display: inline-block;
+    padding: 11px 17px;
+    border-radius: 9px;
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+}
+.room-invoice-page .primary {
+    background: #102844;
+    color: #fff;
+}
+.room-invoice-page .gold {
+    background: #d9a83f;
+    color: #17243a;
+}
+.room-invoice-page .light {
+    background: #edf1f6;
+    color: #102844;
+}
+@media (max-width: 600px) {
+    .room-invoice-page .invoice-sheet {
+        padding: 16px;
+    }
+    .room-invoice-page .grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+    .room-invoice-page .invoice-sheet {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+    .room-invoice-page .actions,
+    .sidebar,
+    nav,
+    header {
+        display: none !important;
+    }
+}
+</style>
+
+<div class="room-invoice-page">
+    <div class="actions">
+        <button class="btn primary" onclick="window.print()">
+            طباعة الفاتورة
+        </button>
+
+        {% if whatsapp_url %}
+        <a class="btn gold" href="{{ whatsapp_url }}" target="_blank">
+            إرسال واتساب
+        </a>
+        {% endif %}
+
+        <a class="btn light"
+           href="{{ url_for('group_invoice', gid=item.group_booking_id) }}">
+            العودة إلى فاتورة المجموعة
+        </a>
+    </div>
+
+    <div class="invoice-sheet">
+        <div class="head">
+            <div>
+                <div class="brand">
+                    {{ settings.company_name or 'FORTANCE HOTELS' }}
+                </div>
+                <div class="muted">فاتورة غرفة ضمن حجز مجموعة</div>
+
+                {% if settings.company_phone %}
+                <div class="muted">الهاتف: {{ settings.company_phone }}</div>
+                {% endif %}
+
+                {% if settings.company_email %}
+                <div class="muted">البريد: {{ settings.company_email }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2 style="margin:0;color:#102844">فاتورة غرفة</h2>
+                <div><strong>رقم المجموعة:</strong> {{ item.group_code }}</div>
+                <div><strong>الغرفة:</strong> {{ item.room_number }}</div>
+                <div class="muted">
+                    تاريخ الإصدار:
+                    {{ item.group_created_at[:10] if item.group_created_at else '' }}
+                </div>
+            </div>
+        </div>
+
+        <h3>بيانات الحجز</h3>
+        <div class="grid">
+            <div class="info">
+                <small>اسم المجموعة</small>
+                <strong>{{ item.group_name }}</strong>
+            </div>
+
+            <div class="info">
+                <small>مسؤول التواصل</small>
+                <strong>{{ item.contact_name or '—' }}</strong>
+            </div>
+
+            <div class="info">
+                <small>رقم الهاتف</small>
+                <strong>{{ item.phone or '—' }}</strong>
+            </div>
+
+            <div class="info">
+                <small>الشركة</small>
+                <strong>{{ item.company or '—' }}</strong>
+            </div>
+
+            <div class="info">
+                <small>الفندق</small>
+                <strong>{{ item.hotel }}</strong>
+            </div>
+
+            <div class="info">
+                <small>نوع الغرفة</small>
+                <strong>{{ item.room_type or '—' }}</strong>
+            </div>
+
+            <div class="info">
+                <small>تاريخ الوصول</small>
+                <strong>{{ item.checkin }}</strong>
+            </div>
+
+            <div class="info">
+                <small>تاريخ المغادرة</small>
+                <strong>{{ item.checkout }}</strong>
+            </div>
+
+            <div class="info">
+                <small>عدد الليالي</small>
+                <strong>{{ nights }}</strong>
+            </div>
+
+            <div class="info">
+                <small>سعر الليلة</small>
+                <strong>{{ "%.2f"|format(item.nightly_price or 0) }} ريال</strong>
+            </div>
+        </div>
+
+        <h3>الحساب المالي للغرفة</h3>
+        <div class="totals">
+            <div class="line grand">
+                <span>إجمالي الغرفة</span>
+                <span>{{ "%.2f"|format(room_total) }} ريال</span>
+            </div>
+
+            <div class="line">
+                <span>نصيب الغرفة من مدفوع المجموعة</span>
+                <strong>{{ "%.2f"|format(allocated_paid) }} ريال</strong>
+            </div>
+
+            <div class="line remaining">
+                <span>المتبقي على الغرفة</span>
+                <span>{{ "%.2f"|format(remaining) }} ريال</span>
+            </div>
+        </div>
+
+        <div class="info" style="margin-top:18px">
+            <small>تنبيه محاسبي</small>
+            <div>
+                المبلغ المدفوع الموضح في هذه الفاتورة هو توزيع تناسبي
+                لدفعة المجموعة على الغرف بحسب قيمة كل غرفة، وليس إيصال
+                دفع مستقلًا لهذه الغرفة.
+            </div>
+        </div>
+
+        {% if item.group_notes %}
+        <h3>ملاحظات المجموعة</h3>
+        <div class="info">{{ item.group_notes }}</div>
+        {% endif %}
+
+        <div class="muted" style="margin-top:30px;text-align:center">
+            نشكركم على اختيار {{ settings.company_name or 'FORTANCE HOTELS' }}
+        </div>
+    </div>
+</div>
+{% endblock %}
