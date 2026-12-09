@@ -1,0 +1,342 @@
+
+{% extends "base.html" %}
+
+{% block title %}فاتورة المجموعة | FORTANCE HOTELS{% endblock %}
+{% block page_title %}فاتورة المجموعة{% endblock %}
+
+{% block content %}
+<style>
+.group-invoice-page {
+    direction: rtl;
+    color: #17243a;
+}
+.group-invoice-page .invoice-sheet {
+    max-width: 950px;
+    margin: 20px auto;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #e5eaf1;
+    border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(15, 35, 60, .07);
+}
+.group-invoice-page .invoice-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+    border-bottom: 3px solid #d9a83f;
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+}
+.group-invoice-page .brand-name {
+    color: #102844;
+    font-size: 25px;
+    font-weight: 900;
+}
+.group-invoice-page .muted {
+    color: #718096;
+    font-size: 13px;
+}
+.group-invoice-page h3 {
+    color: #102844;
+    font-size: 16px;
+    margin: 22px 0 12px;
+}
+.group-invoice-page .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+.group-invoice-page .info-box {
+    background: #f7f9fc;
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+    padding: 13px;
+}
+.group-invoice-page .info-box small {
+    display: block;
+    color: #718096;
+    margin-bottom: 5px;
+}
+.group-invoice-page .info-box strong {
+    overflow-wrap: anywhere;
+}
+.group-invoice-page table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+.group-invoice-page th,
+.group-invoice-page td {
+    border: 1px solid #e5eaf1;
+    padding: 11px 9px;
+    text-align: center;
+    font-size: 13px;
+}
+.group-invoice-page th {
+    background: #102844;
+    color: #fff;
+}
+.group-invoice-page .totals {
+    max-width: 390px;
+    margin: 20px 0 0 auto;
+    background: #f7f9fc;
+    border: 1px solid #e5eaf1;
+    border-radius: 12px;
+    padding: 15px;
+}
+.group-invoice-page .total-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 7px 0;
+}
+.group-invoice-page .grand-total {
+    color: #102844;
+    font-size: 19px;
+    font-weight: 900;
+    border-bottom: 1px solid #dce3ec;
+    padding-bottom: 12px;
+}
+.group-invoice-page .remaining {
+    color: #b7791f;
+    font-weight: 900;
+}
+.group-invoice-page .invoice-actions {
+    max-width: 950px;
+    margin: 15px auto;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.group-invoice-page .action-btn {
+    display: inline-block;
+    padding: 11px 17px;
+    border-radius: 9px;
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+}
+.group-invoice-page .primary {
+    background: #102844;
+    color: #fff;
+}
+.group-invoice-page .gold {
+    background: #d9a83f;
+    color: #17243a;
+}
+.group-invoice-page .light {
+    background: #edf1f6;
+    color: #102844;
+}
+@media (max-width: 600px) {
+    .group-invoice-page .invoice-sheet {
+        padding: 16px;
+    }
+    .group-invoice-page .info-grid {
+        grid-template-columns: 1fr;
+    }
+    .group-invoice-page table {
+        font-size: 11px;
+    }
+    .group-invoice-page th,
+    .group-invoice-page td {
+        padding: 7px 4px;
+    }
+}
+@media print {
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+    body {
+        background: #fff !important;
+    }
+    .group-invoice-page .invoice-sheet {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+    .group-invoice-page .invoice-actions,
+    .sidebar,
+    nav,
+    header {
+        display: none !important;
+    }
+    .group-invoice-page th {
+        background: #102844 !important;
+        color: white !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
+</style>
+
+<div class="group-invoice-page">
+    <div class="invoice-actions">
+        <button class="action-btn primary" onclick="window.print()">
+            طباعة الفاتورة
+        </button>
+
+        {% if whatsapp_url %}
+        <a class="action-btn gold" href="{{ whatsapp_url }}" target="_blank">
+            إرسال واتساب
+        </a>
+        {% endif %}
+
+        <a class="action-btn light" href="{{ url_for('group_bookings') }}">
+            العودة إلى حجوزات المجموعات
+        </a>
+    </div>
+
+    <div class="invoice-sheet">
+        <div class="invoice-head">
+            <div>
+                <div class="brand-name">
+                    {{ settings.company_name or 'FORTANCE HOTELS' }}
+                </div>
+                <div class="muted">فاتورة حجز مجموعة فندقية</div>
+
+                {% if settings.company_phone %}
+                <div class="muted">الهاتف: {{ settings.company_phone }}</div>
+                {% endif %}
+
+                {% if settings.company_email %}
+                <div class="muted">البريد: {{ settings.company_email }}</div>
+                {% endif %}
+
+                {% if settings.company_address %}
+                <div class="muted">العنوان: {{ settings.company_address }}</div>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2 style="margin:0;color:#102844">فاتورة</h2>
+                <div><strong>رقم المجموعة:</strong> {{ g.code }}</div>
+                <div class="muted">
+                    تاريخ الإصدار:
+                    {{ g.created_at[:10] if g.created_at else '' }}
+                </div>
+            </div>
+        </div>
+
+        <h3>بيانات الحجز</h3>
+        <div class="info-grid">
+            <div class="info-box">
+                <small>اسم المجموعة</small>
+                <strong>{{ g.group_name }}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>مسؤول التواصل</small>
+                <strong>{{ g.contact_name or '—' }}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>رقم الهاتف</small>
+                <strong>{{ g.phone or '—' }}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>الشركة</small>
+                <strong>{{ g.company or '—' }}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>الفندق</small>
+                <strong>{{ g.hotel }}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>المدينة</small>
+                <strong>{{ g.hotel_city or '—' }}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>تاريخ الوصول</small>
+                <strong>{{ g.checkin }}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>تاريخ المغادرة</small>
+                <strong>{{ g.checkout }}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>عدد الغرف</small>
+                <strong>{{ g.rooms_count }}</strong>
+            </div>
+
+            <div class="info-box">
+                <small>عدد الضيوف</small>
+                <strong>{{ g.guests }}</strong>
+            </div>
+        </div>
+
+        <h3>تفاصيل الغرف</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>م</th>
+                    <th>رقم الغرفة</th>
+                    <th>نوع الغرفة</th>
+                    <th>سعر الليلة</th>
+                    <th>إجمالي الغرفة</th>
+                    <th>الفاتورة</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for room in rooms %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ room.room_number }}</td>
+                    <td>{{ room.room_type or '—' }}</td>
+                    <td>{{ "%.2f"|format(room.nightly_price or 0) }}</td>
+                    <td>{{ "%.2f"|format(room.price or 0) }}</td>
+                    <td>
+                        <a href="{{ url_for('group_room_invoice', group_room_id=room.group_room_id) }}">
+                            فاتورة الغرفة
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">لا توجد غرف مسجلة في هذه المجموعة.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div class="total-line grand-total">
+                <span>إجمالي المجموعة</span>
+                <span>{{ "%.2f"|format(total) }} ريال</span>
+            </div>
+
+            <div class="total-line">
+                <span>المبلغ المدفوع</span>
+                <strong>{{ "%.2f"|format(paid) }} ريال</strong>
+            </div>
+
+            <div class="total-line remaining">
+                <span>المبلغ المتبقي</span>
+                <span>{{ "%.2f"|format(remaining) }} ريال</span>
+            </div>
+        </div>
+
+        {% if g.notes %}
+        <h3>ملاحظات الحجز</h3>
+        <div class="info-box">{{ g.notes }}</div>
+        {% endif %}
+
+        <div class="muted" style="margin-top:30px;text-align:center">
+            نشكركم على اختيار {{ settings.company_name or 'FORTANCE HOTELS' }}
+        </div>
+    </div>
+</div>
+{% endblock %}
