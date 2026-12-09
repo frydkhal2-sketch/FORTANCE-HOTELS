@@ -1,4 +1,4 @@
- 
+
 {% extends "base.html" %}
 
 {% block title %}حجوزات المجموعات | FORTANCE HOTELS{% endblock %}
@@ -6,329 +6,600 @@
 
 {% block content %}
 <style>
-.group-page{direction:rtl}
-.group-page .panel{
-    background:#fff;border:1px solid #e5eaf1;border-radius:15px;
-    padding:20px;margin-bottom:20px
+.group-page {
+    direction: rtl;
+    color: #243247;
 }
-.group-page h2{color:#102844;margin:0 0 17px}
-.group-page .form-grid{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px
+.group-page * {
+    box-sizing: border-box;
 }
-.group-page .field{display:flex;flex-direction:column;gap:7px}
-.group-page label{font-weight:700;color:#34445a}
-.group-page input,.group-page select,.group-page textarea{
-    width:100%;box-sizing:border-box;padding:11px;border:1px solid #dce3ed;
-    border-radius:9px;font:inherit;background:white
+.group-page .panel {
+    background: #fff;
+    border: 1px solid #e5eaf1;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 18px rgba(16,40,68,.045);
 }
-.group-page .muted{color:#718096;font-size:13px}
-.group-page .room-picker{
-    border:1px solid #e3e9f1;border-radius:12px;margin-top:20px;overflow:hidden
+.group-page .section-title {
+    color: #102844;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 20px;
 }
-.group-page .room-picker-head{
-    padding:14px;background:#f4f7fb;display:flex;justify-content:space-between;
-    gap:10px;flex-wrap:wrap
+.group-page .section-subtitle {
+    color: #718096;
+    font-size: 13px;
+    margin: -12px 0 18px;
 }
-.group-page .room-list{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:14px
+.group-page .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(205px,1fr));
+    gap: 15px;
 }
-.group-page .room-option{
-    display:flex;gap:10px;padding:13px;border:1px solid #e2e8f0;
-    border-radius:10px;align-items:flex-start
+.group-page .field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
 }
-.group-page .room-option:has(.room-checkbox:checked){
-    border-color:#c9a34d;background:#fffbeb
+.group-page label {
+    font-weight: 700;
+    color: #34445a;
+    font-size: 14px;
 }
-.group-page .room-option input[type=checkbox]{width:auto;margin-top:5px}
-.group-page .room-option .room-details{flex:1;min-width:0}
-.group-page .room-option small{display:block;color:#718096;margin:5px 0}
-.group-page .room-price-input{margin-top:8px}
-.group-page .price-tools{
-    background:#fff9e9;border:1px solid #f0dfb6;border-radius:12px;
-    padding:15px;margin-top:18px
+.group-page input,
+.group-page select,
+.group-page textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 14px;
+    background: #fff;
+    color: #243247;
+    outline: none;
 }
-.group-page .summary-grid{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
-    gap:12px;margin-top:18px
+.group-page input:focus,
+.group-page select:focus,
+.group-page textarea:focus {
+    border-color: #d9a83f;
+    box-shadow: 0 0 0 3px rgba(217,168,63,.12);
 }
-.group-page .summary-item{
-    padding:14px;border:1px solid #e5eaf1;border-radius:10px;background:#f8fafc
+.group-page .muted {
+    color: #718096;
+    font-size: 13px;
 }
-.group-page .summary-item small{display:block;color:#718096;margin-bottom:7px}
-.group-page .summary-item strong{font-size:19px;color:#102844}
-.group-page .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-.group-page .btn{
-    border:0;border-radius:9px;padding:10px 15px;cursor:pointer;
-    font:inherit;text-decoration:none;display:inline-block
+.group-page .price-tools {
+    background: #fffbef;
+    border: 1px solid #f0dfb6;
+    border-radius: 13px;
+    padding: 17px;
+    margin-top: 22px;
 }
-.group-page .primary{background:#102844;color:white}
-.group-page .gold{background:#d9a83f;color:#102844;font-weight:bold}
-.group-page .light{background:#edf1f6;color:#102844}
-.group-page .danger{background:#fee2e2;color:#991b1b}
-.group-page .table-wrap{overflow-x:auto}
-.group-page table{width:100%;min-width:1050px;border-collapse:collapse}
-.group-page th,.group-page td{
-    padding:11px;text-align:right;border-bottom:1px solid #edf0f5
+.group-page .price-tools h3 {
+    margin: 0 0 8px;
+    color: #102844;
 }
-.group-page th{background:#f4f7fb;color:#34445a}
-.group-page .status{
-    display:inline-block;padding:5px 9px;border-radius:20px;
-    background:#dcfce7;color:#166534
+.group-page .room-picker {
+    border: 1px solid #e3e9f1;
+    border-radius: 13px;
+    margin-top: 20px;
+    overflow: hidden;
 }
-.group-page .cancelled{background:#fee2e2;color:#991b1b}
-.group-page .error{
-    display:none;padding:12px;background:#fee2e2;color:#991b1b;
-    border-radius:9px;margin-top:15px
+.group-page .room-picker-head {
+    padding: 15px;
+    background: #f4f7fb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
-@media(max-width:600px){
-    .group-page .panel{padding:13px}
-    .group-page .room-list{grid-template-columns:1fr}
+.group-page .room-picker-head strong {
+    color: #102844;
+}
+.group-page .room-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(245px,1fr));
+    gap: 12px;
+    padding: 15px;
+}
+.group-page .room-option {
+    display: flex;
+    gap: 11px;
+    padding: 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    align-items: flex-start;
+    background: #fff;
+    transition: .2s;
+}
+.group-page .room-option:has(.room-checkbox:checked) {
+    border-color: #d9a83f;
+    background: #fffbeb;
+}
+.group-page .room-option input[type=checkbox] {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: #102844;
+    flex-shrink: 0;
+}
+.group-page .room-details {
+    flex: 1;
+    min-width: 0;
+}
+.group-page .room-details strong {
+    display: block;
+    color: #102844;
+}
+.group-page .room-details small {
+    display: block;
+    color: #718096;
+    margin: 6px 0 10px;
+}
+.group-page .room-price-input {
+    margin-top: 7px;
+}
+.group-page .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(145px,1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+.group-page .summary-item {
+    padding: 16px;
+    border: 1px solid #e5eaf1;
+    border-radius: 11px;
+    background: #f8fafc;
+}
+.group-page .summary-item small {
+    display: block;
+    color: #718096;
+    margin-bottom: 8px;
+}
+.group-page .summary-item strong {
+    font-size: 19px;
+    color: #102844;
+}
+.group-page .summary-item.total {
+    background: #102844;
+    border-color: #102844;
+}
+.group-page .summary-item.total small,
+.group-page .summary-item.total strong {
+    color: #fff;
+}
+.group-page .actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+.group-page .btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+.group-page .primary {
+    background: #102844;
+    color: #fff;
+}
+.group-page .gold {
+    background: #d9a83f;
+    color: #102844;
+}
+.group-page .light {
+    background: #edf1f6;
+    color: #102844;
+}
+.group-page .danger {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.group-page .btn:hover {
+    filter: brightness(.96);
+}
+.group-page .table-wrap {
+    overflow-x: auto;
+}
+.group-page table {
+    width: 100%;
+    min-width: 1250px;
+    border-collapse: collapse;
+}
+.group-page th,
+.group-page td {
+    padding: 12px 10px;
+    text-align: right;
+    border-bottom: 1px solid #edf0f5;
+    font-size: 13px;
+    vertical-align: middle;
+}
+.group-page th {
+    background: #f4f7fb;
+    color: #34445a;
+    font-weight: 800;
+}
+.group-page tbody tr:hover {
+    background: #fafcff;
+}
+.group-page .status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 700;
+}
+.group-page .cancelled {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.group-page .error {
+    display: none;
+    padding: 12px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 9px;
+    margin-top: 15px;
+    font-size: 13px;
+}
+.group-page .empty-state {
+    text-align: center;
+    padding: 25px;
+    color: #718096;
+}
+.group-page .required {
+    color: #dc2626;
+}
+@media(max-width:600px) {
+    .group-page .panel {
+        padding: 14px;
+    }
+    .group-page .room-list {
+        grid-template-columns: 1fr;
+    }
+    .group-page .summary-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
 }
 </style>
 
 <div class="group-page">
 
-<div class="panel">
-    <h2>إنشاء حجز مجموعة جديد</h2>
+    <!-- إنشاء حجز مجموعة -->
+    <div class="panel">
+        <h2 class="section-title">إنشاء حجز مجموعة جديد</h2>
+        <p class="section-subtitle">
+            أدخل بيانات المجموعة، اختر الفندق والغرف، وحدد أسعار الغرف يدويًا.
+        </p>
 
-    {% if hotels and rooms %}
-    <form method="post" action="{{ url_for('group_bookings') }}"
-          id="group-booking-form">
-
-        <div class="form-grid">
-            <div class="field">
-                <label>اسم المجموعة أو الحملة *</label>
-                <input name="group_name" required maxlength="200"
-                       placeholder="اسم المجموعة">
-            </div>
-
-            <div class="field">
-                <label>الشركة</label>
-                <select name="company_id">
-                    <option value="">بدون شركة</option>
-                    {% for c in companies %}
-                    <option value="{{ c.id }}">{{ c.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="field">
-                <label>اسم مسؤول التواصل</label>
-                <input name="contact_name" maxlength="150">
-            </div>
-
-            <div class="field">
-                <label>رقم الهاتف</label>
-                <input name="phone" type="tel" maxlength="40">
-            </div>
-
-            <div class="field">
-                <label>الفندق *</label>
-                <select name="hotel_id" id="hotel-id" required>
-                    <option value="">اختر الفندق</option>
-                    {% for h in hotels %}
-                    <option value="{{ h.id }}">{{ h.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div class="field">
-                <label>عدد الضيوف</label>
-                <input type="number" name="guests" min="0" step="1" value="0">
-            </div>
-
-            <div class="field">
-                <label>تاريخ الدخول *</label>
-                <input type="date" name="checkin" id="checkin" required>
-            </div>
-
-            <div class="field">
-                <label>تاريخ الخروج *</label>
-                <input type="date" name="checkout" id="checkout" required>
-            </div>
-
-            <div class="field">
-                <label>المبلغ المدفوع مقدمًا</label>
-                <input type="number" name="paid" id="paid" min="0"
-                       step="0.01" value="0">
-            </div>
-
-            <div class="field">
-                <label>طريقة الدفع</label>
-                <select name="payment_method">
-                    <option value="cash">نقدًا</option>
-                    <option value="card">بطاقة</option>
-                    <option value="transfer">تحويل بنكي</option>
-                    <option value="moyasar">رابط دفع</option>
-                </select>
-            </div>
-
-            <div class="field">
-                <label>رابط الدفع</label>
-                <input type="url" name="payment_url" placeholder="https://...">
-            </div>
-        </div>
-
-        <div class="field" style="margin-top:15px">
-            <label>ملاحظات المجموعة</label>
-            <textarea name="notes" rows="3" maxlength="2000"></textarea>
-        </div>
-
-        <div class="price-tools">
-            <h2>التحكم اليدوي بالأسعار</h2>
-            <p class="muted">
-                حدد السعر الموحد ثم طبقه على الغرف المختارة، أو غيّر سعر أي غرفة منفردة.
-            </p>
+        {% if hotels and rooms %}
+        <form method="post"
+              action="{{ url_for('group_bookings') }}"
+              id="group-booking-form">
 
             <div class="form-grid">
+
                 <div class="field">
-                    <label>السعر الموحد للغرفة الواحدة لليلة (ريال)</label>
-                    <input type="number" id="common-price" min="0"
+                    <label>اسم المجموعة أو الحملة <span class="required">*</span></label>
+                    <input name="group_name"
+                           required
+                           maxlength="200"
+                           placeholder="اسم المجموعة">
+                </div>
+
+                <div class="field">
+                    <label>الشركة</label>
+                    <select name="company_id">
+                        <option value="">بدون شركة</option>
+                        {% for c in companies %}
+                        <option value="{{ c.id }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>اسم مسؤول التواصل</label>
+                    <input name="contact_name" maxlength="150">
+                </div>
+
+                <div class="field">
+                    <label>رقم الهاتف</label>
+                    <input name="phone" type="tel" maxlength="40"
+                           placeholder="رقم التواصل">
+                </div>
+
+                <div class="field">
+                    <label>الفندق <span class="required">*</span></label>
+                    <select name="hotel_id" id="hotel-id" required>
+                        <option value="">اختر الفندق</option>
+                        {% for h in hotels %}
+                        <option value="{{ h.id }}">{{ h.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label>عدد الضيوف</label>
+                    <input type="number" name="guests"
+                           min="0" step="1" value="0">
+                </div>
+
+                <div class="field">
+                    <label>تاريخ الدخول <span class="required">*</span></label>
+                    <input type="date" name="checkin"
+                           id="checkin" required>
+                </div>
+
+                <div class="field">
+                    <label>تاريخ الخروج <span class="required">*</span></label>
+                    <input type="date" name="checkout"
+                           id="checkout" required>
+                </div>
+
+                <div class="field">
+                    <label>المبلغ المدفوع مقدمًا</label>
+                    <input type="number" name="paid"
+                           id="paid" min="0"
                            step="0.01" value="0">
                 </div>
-                <div class="field" style="justify-content:end">
-                    <button type="button" class="btn gold" id="apply-price">
-                        تطبيق السعر على الغرف المحددة
-                    </button>
+
+                <div class="field">
+                    <label>طريقة الدفع</label>
+                    <select name="payment_method">
+                        <option value="cash">نقدًا</option>
+                        <option value="card">بطاقة</option>
+                        <option value="transfer">تحويل بنكي</option>
+                        <option value="moyasar">رابط دفع</option>
+                    </select>
                 </div>
+
+                <div class="field">
+                    <label>رابط الدفع</label>
+                    <input type="url" name="payment_url"
+                           placeholder="https://...">
+                </div>
+
             </div>
-        </div>
 
-        <div class="room-picker">
-            <div class="room-picker-head">
-                <strong>🛏️ اختر الغرف وحدد أسعارها</strong>
-                <strong id="selected-count">الغرف المحددة: 0</strong>
+            <div class="field" style="margin-top:16px">
+                <label>ملاحظات المجموعة</label>
+                <textarea name="notes" rows="3"
+                          maxlength="2000"
+                          placeholder="أي تفاصيل أو ملاحظات إضافية..."></textarea>
             </div>
 
-            <div class="room-list">
-                {% for r in rooms %}
-                <div class="room-option"
-                     data-hotel="{{ r.hotel_id }}"
-                     data-room="{{ r.id }}"
-                     style="display:none">
+            <!-- الأسعار -->
+            <div class="price-tools">
+                <h3>التحكم اليدوي بالأسعار</h3>
+                <p class="muted">
+                    يمكنك تحديد سعر موحد وتطبيقه على الغرف المختارة،
+                    أو إدخال سعر مختلف لكل غرفة.
+                    السعر المدخل هو سعر الغرفة الواحدة لليلة واحدة.
+                </p>
 
-                    <input type="checkbox" class="room-checkbox"
-                           name="room_ids" value="{{ r.id }}">
-
-                    <div class="room-details">
-                        <strong>غرفة {{ r.number }} — {{ r.hotel }}</strong>
-                        <small>النوع: {{ r.room_type or 'غير محدد' }}</small>
-
-                        <label>سعر هذه الغرفة لليلة (ريال)</label>
+                <div class="form-grid">
+                    <div class="field">
+                        <label>السعر الموحد للغرفة لليلة (ريال)</label>
                         <input type="number"
-                               class="room-price-input"
-                               name="room_price_{{ r.id }}"
-                               min="0" step="0.01" value="0" disabled>
+                               id="common-price"
+                               min="0"
+                               step="0.01"
+                               value="0">
+                    </div>
+
+                    <div class="field" style="justify-content:end">
+                        <button type="button"
+                                class="btn gold"
+                                id="apply-price">
+                            تطبيق السعر على الغرف المحددة
+                        </button>
                     </div>
                 </div>
-                {% endfor %}
             </div>
-        </div>
 
-        <div class="summary-grid">
-            <div class="summary-item">
-                <small>عدد الليالي</small>
-                <strong id="nights-view">0</strong>
+            <!-- اختيار الغرف -->
+            <div class="room-picker">
+                <div class="room-picker-head">
+                    <strong>🛏️ اختر الغرف وحدد أسعارها</strong>
+                    <strong id="selected-count">الغرف المحددة: 0</strong>
+                </div>
+
+                <div class="room-list">
+                    {% for r in rooms %}
+                    <div class="room-option"
+                         data-hotel="{{ r.hotel_id }}"
+                         data-room="{{ r.id }}"
+                         style="display:none">
+
+                        <input type="checkbox"
+                               class="room-checkbox"
+                               name="room_ids"
+                               value="{{ r.id }}">
+
+                        <div class="room-details">
+                            <strong>
+                                غرفة {{ r.number }} — {{ r.hotel }}
+                            </strong>
+
+                            <small>
+                                النوع: {{ r.room_type or 'غير محدد' }}
+                            </small>
+
+                            <label>
+                                سعر هذه الغرفة لليلة (ريال)
+                            </label>
+
+                            <input type="number"
+                                   class="room-price-input"
+                                   name="room_price_{{ r.id }}"
+                                   min="0"
+                                   step="0.01"
+                                   value="0"
+                                   disabled>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
             </div>
-            <div class="summary-item">
-                <small>عدد الغرف</small>
-                <strong id="rooms-view">0</strong>
+
+            <!-- ملخص الحساب -->
+            <div class="summary-grid">
+
+                <div class="summary-item">
+                    <small>عدد الليالي</small>
+                    <strong id="nights-view">0</strong>
+                </div>
+
+                <div class="summary-item">
+                    <small>عدد الغرف</small>
+                    <strong id="rooms-view">0</strong>
+                </div>
+
+                <div class="summary-item total">
+                    <small>إجمالي المجموعة</small>
+                    <strong id="total-view">0.00 ريال</strong>
+                </div>
+
+                <div class="summary-item">
+                    <small>المبلغ المدفوع</small>
+                    <strong id="paid-view">0.00 ريال</strong>
+                </div>
+
+                <div class="summary-item">
+                    <small>المبلغ المتبقي</small>
+                    <strong id="remaining-view">0.00 ريال</strong>
+                </div>
+
             </div>
-            <div class="summary-item">
-                <small>إجمالي المجموعة</small>
-                <strong id="total-view">0.00 ريال</strong>
+
+            <div id="form-error" class="error" role="alert"></div>
+
+            <div class="actions">
+                <button type="submit" class="btn primary">
+                    💾 حفظ حجز المجموعة
+                </button>
             </div>
-            <div class="summary-item">
-                <small>المبلغ المدفوع</small>
-                <strong id="paid-view">0.00 ريال</strong>
-            </div>
-            <div class="summary-item">
-                <small>المبلغ المتبقي</small>
-                <strong id="remaining-view">0.00 ريال</strong>
-            </div>
-        </div>
 
-        <div id="form-error" class="error" role="alert"></div>
-
-        <div class="actions">
-            <button type="submit" class="btn primary">
-                💾 حفظ حجز المجموعة
-            </button>
-        </div>
-
-    </form>
-    {% else %}
-    <p class="muted">أضف فندقًا وغرفًا أولًا قبل إنشاء حجز مجموعة.</p>
-    {% endif %}
-</div>
-
-<div class="panel">
-    <h2>سجل حجوزات المجموعات</h2>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>رقم الحجز</th>
-                    <th>المجموعة</th>
-                    <th>الشركة</th>
-                    <th>مسؤول التواصل</th>
-                    <th>الهاتف</th>
-                    <th>الفندق</th>
-                    <th>الدخول</th>
-                    <th>الخروج</th>
-                    <th>الغرف</th>
-                    <th>الإجمالي</th>
-                    <th>المدفوع</th>
-                    <th>المتبقي</th>
-                    <th>الحالة</th>
-                    <th>الإجراء</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for g in group_bookings %}
-                <tr>
-                    <td>{{ g.code }}</td>
-                    <td>{{ g.group_name }}</td>
-                    <td>{{ g.company or '—' }}</td>
-                    <td>{{ g.contact_name or '—' }}</td>
-                    <td>{{ g.phone or '—' }}</td>
-                    <td>{{ g.hotel }}</td>
-                    <td>{{ g.checkin }}</td>
-                    <td>{{ g.checkout }}</td>
-                    <td>{{ g.rooms_count or 0 }}</td>
-                    <td>{{ '%.2f'|format(g.total or 0) }} ريال</td>
-                    <td>{{ '%.2f'|format(g.paid or 0) }} ريال</td>
-                    <td>{{ '%.2f'|format([0, (g.total or 0)-(g.paid or 0)]|max) }} ريال</td>
-                    <td>
-                        <span class="status {% if g.status == 'cancelled' %}cancelled{% endif %}">
-                            {{ 'ملغي' if g.status == 'cancelled' else 'مؤكد' }}
-                        </span>
-                    </td>
-                    <td>
-                        {% if g.status != 'cancelled' %}
-                        <form method="post"
-                              action="{{ url_for('cancel_group_booking', gid=g.id) }}"
-                              onsubmit="return confirm('هل تريد إلغاء حجز المجموعة؟')">
-                            <button class="btn danger" type="submit">إلغاء</button>
-                        </form>
-                        {% else %}
-                        —
-                        {% endif %}
-                    </td>
-                </tr>
-                {% else %}
-                <tr><td colspan="14">لا توجد حجوزات مجموعات حاليًا.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        </form>
+        {% else %}
+        <p class="empty-state">
+            أضف فندقًا وغرفًا أولًا قبل إنشاء حجز مجموعة.
+        </p>
+        {% endif %}
     </div>
-</div>
+
+    <!-- سجل حجوزات المجموعات -->
+    <div class="panel">
+        <h2 class="section-title">سجل حجوزات المجموعات</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>رقم الحجز</th>
+                        <th>المجموعة</th>
+                        <th>الشركة</th>
+                        <th>مسؤول التواصل</th>
+                        <th>الهاتف</th>
+                        <th>الفندق</th>
+                        <th>الدخول</th>
+                        <th>الخروج</th>
+                        <th>الغرف</th>
+                        <th>الإجمالي</th>
+                        <th>المدفوع</th>
+                        <th>المتبقي</th>
+                        <th>الحالة</th>
+                        <th>الإجراء</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for g in group_bookings %}
+                    <tr>
+                        <td>{{ g.code }}</td>
+                        <td><strong>{{ g.group_name }}</strong></td>
+                        <td>{{ g.company or '—' }}</td>
+                        <td>{{ g.contact_name or '—' }}</td>
+                        <td>{{ g.phone or '—' }}</td>
+                        <td>{{ g.hotel }}</td>
+                        <td>{{ g.checkin }}</td>
+                        <td>{{ g.checkout }}</td>
+                        <td>{{ g.rooms_count or 0 }}</td>
+
+                        <td>
+                            {{ '%.2f'|format(g.total or 0) }} ريال
+                        </td>
+
+                        <td>
+                            {{ '%.2f'|format(g.paid or 0) }} ريال
+                        </td>
+
+                        <td>
+                            {{ '%.2f'|format([0, (g.total or 0)-(g.paid or 0)]|max) }} ريال
+                        </td>
+
+                        <td>
+                            <span class="status {% if g.status == 'cancelled' %}cancelled{% endif %}">
+                                {{ 'ملغي' if g.status == 'cancelled' else 'مؤكد' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div style="display:flex;gap:7px;flex-wrap:wrap">
+
+                                <a class="btn gold"
+                                   href="{{ url_for('group_invoice', gid=g.id) }}"
+                                   target="_blank">
+                                    🧾 الفاتورة
+                                </a>
+
+                                {% if g.status != 'cancelled' %}
+                                <form method="post"
+                                      action="{{ url_for('cancel_group_booking', gid=g.id) }}"
+                                      onsubmit="return confirm('هل تريد إلغاء حجز المجموعة؟')">
+
+                                    <button class="btn danger" type="submit">
+                                        إلغاء
+                                    </button>
+                                </form>
+                                {% endif %}
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="14" class="empty-state">
+                            لا توجد حجوزات مجموعات حاليًا.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 
 </div>
 
 <script>
-(function(){
+(function () {
     const form = document.getElementById("group-booking-form");
     if (!form) return;
 
@@ -337,59 +608,82 @@
     const checkout = document.getElementById("checkout");
     const paid = document.getElementById("paid");
     const commonPrice = document.getElementById("common-price");
+
     const cards = [...document.querySelectorAll(".room-option")];
     const checkboxes = [...document.querySelectorAll(".room-checkbox")];
     const error = document.getElementById("form-error");
 
-    function nightsCount(){
-        if(!checkin.value || !checkout.value) return 0;
+    function nightsCount() {
+        if (!checkin.value || !checkout.value) return 0;
+
         const a = new Date(checkin.value + "T00:00:00");
         const b = new Date(checkout.value + "T00:00:00");
-        const n = Math.round((b-a)/86400000);
+
+        const n = Math.round((b - a) / 86400000);
         return n > 0 ? n : 0;
     }
 
-    function selected(){
+    function selected() {
         return checkboxes.filter(c => c.checked && !c.disabled);
     }
 
-    function update(){
+    function calculateTotal() {
         const nights = nightsCount();
         const chosen = selected();
+
         let total = 0;
 
         chosen.forEach(c => {
             const card = c.closest(".room-option");
-            const price = Number(card.querySelector(".room-price-input").value || 0);
+            const priceInput = card.querySelector(".room-price-input");
+            const price = Number(priceInput.value || 0);
+
             total += price * nights;
         });
 
+        return total;
+    }
+
+    function update() {
+        const nights = nightsCount();
+        const chosen = selected();
+        const total = calculateTotal();
+
         const paidValue = Math.max(0, Number(paid.value || 0));
-        const remaining = Math.max(0, total-paidValue);
+        const remaining = Math.max(0, total - paidValue);
 
         document.getElementById("nights-view").textContent = nights;
         document.getElementById("rooms-view").textContent = chosen.length;
+
         document.getElementById("selected-count").textContent =
             "الغرف المحددة: " + chosen.length;
+
         document.getElementById("total-view").textContent =
             total.toFixed(2) + " ريال";
+
         document.getElementById("paid-view").textContent =
             paidValue.toFixed(2) + " ريال";
+
         document.getElementById("remaining-view").textContent =
             remaining.toFixed(2) + " ريال";
     }
 
-    function filterRooms(){
+    function filterRooms() {
         cards.forEach(card => {
-            const show = hotel.value && card.dataset.hotel === hotel.value;
+            const show = hotel.value &&
+                         card.dataset.hotel === hotel.value;
+
             card.style.display = show ? "flex" : "none";
 
-            if(!show){
+            if (!show) {
                 const checkbox = card.querySelector(".room-checkbox");
+                const priceInput = card.querySelector(".room-price-input");
+
                 checkbox.checked = false;
-                card.querySelector(".room-price-input").disabled = true;
+                priceInput.disabled = true;
             }
         });
+
         update();
     }
 
@@ -399,71 +693,100 @@
         c.addEventListener("change", () => {
             const card = c.closest(".room-option");
             const priceInput = card.querySelector(".room-price-input");
+
             priceInput.disabled = !c.checked;
 
-            if(c.checked && Number(priceInput.value || 0) === 0){
+            if (c.checked && priceInput.value === "") {
                 priceInput.value = commonPrice.value || "0";
             }
+
             update();
         });
     });
 
-    document.getElementById("apply-price").addEventListener("click", () => {
-        const value = Number(commonPrice.value || 0);
-        if(!Number.isFinite(value) || value < 0){
-            alert("أدخل سعرًا صحيحًا.");
-            return;
-        }
+    document.getElementById("apply-price")
+        .addEventListener("click", () => {
 
-        selected().forEach(c => {
-            c.closest(".room-option")
-             .querySelector(".room-price-input").value = value.toFixed(2);
+            const value = Number(commonPrice.value);
+
+            if (!Number.isFinite(value) || value < 0) {
+                alert("أدخل سعرًا صحيحًا.");
+                return;
+            }
+
+            selected().forEach(c => {
+                const input = c.closest(".room-option")
+                               .querySelector(".room-price-input");
+
+                input.value = value.toFixed(2);
+            });
+
+            update();
         });
-        update();
-    });
 
-    document.querySelectorAll(".room-price-input").forEach(input => {
-        input.addEventListener("input", update);
-    });
+    document.querySelectorAll(".room-price-input")
+        .forEach(input => {
+            input.addEventListener("input", update);
+        });
 
     [checkin, checkout, paid].forEach(input => {
         input.addEventListener("input", update);
         input.addEventListener("change", update);
     });
 
+    commonPrice.addEventListener("input", update);
+
     form.addEventListener("submit", event => {
         error.style.display = "none";
+
         const chosen = selected();
         const nights = nightsCount();
         const paidValue = Number(paid.value || 0);
 
         let total = 0;
+        let invalidPrice = false;
+
         chosen.forEach(c => {
             const input = c.closest(".room-option")
                            .querySelector(".room-price-input");
-            const price = Number(input.value);
-            if(!Number.isFinite(price) || price < 0) total = NaN;
-            else total += price * nights;
+
+            const value = input.value;
+
+            if (value === "" ||
+                !Number.isFinite(Number(value)) ||
+                Number(value) < 0) {
+                invalidPrice = true;
+            } else {
+                total += Number(value) * nights;
+            }
         });
 
         let message = "";
 
-        if(!hotel.value) message = "اختر الفندق.";
-        else if(!nights) message = "تاريخ الخروج يجب أن يكون بعد الدخول.";
-        else if(chosen.length === 0) message = "اختر غرفة واحدة على الأقل.";
-        else if(!Number.isFinite(total)) message = "تحقق من أسعار الغرف.";
-        else if(chosen.some(c => {
-            const v = c.closest(".room-option")
-                       .querySelector(".room-price-input").value;
-            return v === "";
-        })) message = "أدخل سعر كل غرفة محددة.";
-        else if(!Number.isFinite(paidValue) || paidValue < 0 || paidValue > total)
-            message = "تحقق من المبلغ المدفوع، يجب ألا يتجاوز الإجمالي.";
+        if (!hotel.value) {
+            message = "اختر الفندق.";
+        } else if (!checkin.value || !checkout.value) {
+            message = "أدخل تاريخ الدخول والخروج.";
+        } else if (!nights) {
+            message = "تاريخ الخروج يجب أن يكون بعد تاريخ الدخول.";
+        } else if (chosen.length === 0) {
+            message = "اختر غرفة واحدة على الأقل.";
+        } else if (invalidPrice) {
+            message = "أدخل سعرًا صحيحًا لكل غرفة محددة.";
+        } else if (!Number.isFinite(paidValue) ||
+                   paidValue < 0 ||
+                   paidValue > total) {
+            message = "المبلغ المدفوع يجب ألا يكون أكبر من إجمالي الحجز.";
+        }
 
-        if(message){
+        if (message) {
             event.preventDefault();
             error.textContent = message;
             error.style.display = "block";
+            error.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
         }
     });
 
