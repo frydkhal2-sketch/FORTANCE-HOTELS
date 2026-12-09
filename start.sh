@@ -1,5 +1,5 @@
 #!/bin/sh
 set -eu
 
-python fix_app.py
+python -m compileall -q app.py fix_app.py database_migrations.py sitecustomize.py
 exec gunicorn app:app --bind "0.0.0.0:${PORT:-5000}"
