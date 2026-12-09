@@ -2251,8 +2251,233 @@ def invoice(bid):
             float(booking["price"]) - float(booking["paid"])
         ),
         invoice_url=invoice_url,
-        whatsapp_url=whatsapp_url
-    )
+        whatsapp_url=whatsapp_url )
+
+# =========================================================
+# فاتورة حجز المجموعة
+# =========================================================
+
+@app.route("/group-invoices/<int:gid>")
+@login_required
+def group_invoice(gid):
+    conn = db()
+
+    try:
+        group = conn.execute(
+            """
+            SELECT
+                gb.*,
+                h.name AS hotel,
+                h.city AS hotel_city,
+                h.phone AS hotel_phone,
+                c.name AS company,
+                c.contact_name AS company_contact,
+                c.phone AS company_phone,
+                c.email AS company_email,
+                c.tax_number AS company_tax_number
+            FROM group_bookings gb
+            JOIN hotels h ON h.id = gb.hotel_id
+            LEFT JOIN companies c ON c.id = gb.company_id
+            WHERE gb.id = ?
+            """,
+            (gid,)
+        ).fetchone()
+
+        if not group:
+            return "حجز المجموعة غير موجود.", 404
+
+        rooms = conn.execute(
+            """
+            SELECT
+                gbr.id AS group_room_id,
+                gbr.room_id,
+                gbr.price,
+                gbr.nightly_price,
+                r.number AS room_number,
+                r.room_type,
+                h.name AS hotel
+            FROM group_booking_rooms gbr
+            JOIN rooms r ON r.id = gbr.room_id
+            JOIN hotels h ON h.id = r.hotel_id
+            WHERE gbr.group_booking_id = ?
+            ORDER BY r.number
+            """,
+            (gid,)
+        ).fetchall()
+
+        settings_data = get_settings(conn)
+
+        total = float(group["total"] or 0)
+        paid = float(group["paid"] or 0)
+        remaining = max(0, total - paid)
+
+        conn.close()
+
+        base_url = request.host_url.rstrip("/")
+        invoice_url = (
+            f"{base_url}{url_for('group_invoice', gid=gid)}"
+        )
+
+        whatsapp_phone = normalize_phone(group["phone"])
+        whatsapp_url = ""
+
+        if whatsapp_phone:
+            whatsapp_text = (
+                f"مرحباً {group['contact_name'] or group['group_name']}، "
+                f"فاتورة حجز المجموعة {group['code']} "
+                f"في FORTANCE HOTELS. "
+                f"الإجمالي: {total:.2f} ريال، "
+                f"المدفوع: {paid:.2f} ريال، "
+                f"المتبقي: {remaining:.2f} ريال. "
+                f"رابط الفاتورة: {invoice_url}"
+            )
+
+            whatsapp_url = (
+                f"https://wa.me/{whatsapp_phone}"
+                f"?text={quote(whatsapp_text)}"
+            )
+
+        return render_template(
+            "group_invoice.html",
+            g=group,
+            rooms=rooms,
+            settings=settings_data,
+            total=total,
+            paid=paid,
+            remaining=remaining,
+            invoice_url=invoice_url,
+            whatsapp_url=whatsapp_url
+        )
+
+    except Exception:
+        conn.close()
+        app.logger.exception("Group invoice error")
+        return "حدث خطأ أثناء تجهيز فاتورة المجموعة.", 500
+
+
+# =========================================================
+# فاتورة غرفة مستقلة ضمن حجز المجموعة
+# =========================================================
+
+@app.route("/group-invoices/room/<int:group_room_id>")
+@login_required
+def group_room_invoice(group_room_id):
+    conn = db()
+
+    try:
+        room_booking = conn.execute(
+            """
+            SELECT
+                gbr.id AS group_room_id,
+                gbr.group_booking_id,
+                gbr.room_id,
+                gbr.price AS room_total,
+                gbr.nightly_price,
+                r.number AS room_number,
+                r.room_type,
+                gb.code AS group_code,
+                gb.group_name,
+                gb.contact_name,
+                gb.phone,
+                gb.checkin,
+                gb.checkout,
+                gb.total AS group_total,
+                gb.paid AS group_paid,
+                gb.status AS group_status,
+                gb.notes AS group_notes,
+                gb.created_at AS group_created_at,
+                h.name AS hotel,
+                h.city AS hotel_city,
+                h.phone AS hotel_phone,
+                c.name AS company,
+                c.tax_number AS company_tax_number
+            FROM group_booking_rooms gbr
+            JOIN group_bookings gb
+                ON gb.id = gbr.group_booking_id
+            JOIN rooms r
+                ON r.id = gbr.room_id
+            JOIN hotels h
+                ON h.id = gb.hotel_id
+            LEFT JOIN companies c
+                ON c.id = gb.company_id
+            WHERE gbr.id = ?
+            """,
+            (group_room_id,)
+        ).fetchone()
+
+        if not room_booking:
+            return "فاتورة الغرفة غير موجودة.", 404
+
+        settings_data = get_settings(conn)
+
+        room_total = float(room_booking["room_total"] or 0)
+        group_total = float(room_booking["group_total"] or 0)
+        group_paid = float(room_booking["group_paid"] or 0)
+
+        # توزيع دفعة المجموعة على الغرف حسب قيمة كل غرفة.
+        if group_total > 0:
+            allocated_paid = (
+                group_paid * room_total / group_total
+            )
+        else:
+            allocated_paid = 0
+
+        allocated_paid = min(room_total, max(0, allocated_paid))
+        remaining = max(0, room_total - allocated_paid)
+
+        try:
+            nights = parse_nights(
+                room_booking["checkin"],
+                room_booking["checkout"]
+            )
+        except (ValueError, TypeError):
+            nights = 0
+
+        conn.close()
+
+        base_url = request.host_url.rstrip("/")
+        invoice_url = (
+            f"{base_url}"
+            f"{url_for('group_room_invoice', group_room_id=group_room_id)}"
+        )
+
+        whatsapp_phone = normalize_phone(room_booking["phone"])
+        whatsapp_url = ""
+
+        if whatsapp_phone:
+            whatsapp_text = (
+                f"فاتورة الغرفة رقم {room_booking['room_number']} "
+                f"ضمن المجموعة {room_booking['group_code']} "
+                f"في FORTANCE HOTELS. "
+                f"قيمة الغرفة: {room_total:.2f} ريال، "
+                f"نصيبها من المدفوع: {allocated_paid:.2f} ريال، "
+                f"المتبقي: {remaining:.2f} ريال. "
+                f"رابط الفاتورة: {invoice_url}"
+            )
+
+            whatsapp_url = (
+                f"https://wa.me/{whatsapp_phone}"
+                f"?text={quote(whatsapp_text)}"
+            )
+
+        return render_template(
+            "group_room_invoice.html",
+            item=room_booking,
+            settings=settings_data,
+            nights=nights,
+            room_total=room_total,
+            allocated_paid=allocated_paid,
+            remaining=remaining,
+            invoice_url=invoice_url,
+            whatsapp_url=whatsapp_url
+        )
+
+    except Exception:
+        conn.close()
+        app.logger.exception("Group room invoice error")
+        return "حدث خطأ أثناء تجهيز فاتورة الغرفة.", 500
+
+
     # =========================================================
 # المواسم
 # =========================================================
